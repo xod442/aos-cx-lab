@@ -1,6 +1,6 @@
 # AOS-CX Virtual Lab
 
-A Kubernetes-based virtual network lab that runs multiple AOS-CX switch simulators as pods and wires their ports together via REST API calls — no physical hardware needed.
+A Kubernetes-based virtual network lab that runs multiple AOS-CX switch simulators as pods and wires their ports together via REST API — no physical hardware needed. Designed to work with [Argus Network Manager](https://github.com/xod442/scoob).
 
 ---
 
@@ -15,9 +15,9 @@ topology.yaml  ──►  Topology Controller  ──►  K8s Deployments (one p
 ```
 
 1. You define switches and links in `topology.yaml`.
-2. The **Topology Controller** (a K8s Job) reads the YAML and creates a Deployment + Service for each switch.
+2. The **Topology Controller** (a K8s Job) reads the YAML and creates a Deployment + NodePort Service for each switch.
 3. Once all switch pods are ready, the controller logs into each switch and PATCHes the interface state on both ends of every link — setting `link_state: "up"` and recording the neighbor.
-4. You can then query any switch's REST API to inspect the topology as if it were real hardware.
+4. Each switch is permanently reachable on `localhost:1888x` — no port-forwarding needed.
 
 ---
 
@@ -32,122 +32,144 @@ topology.yaml  ──►  Topology Controller  ──►  K8s Deployments (one p
 
 ## Quick Start
 
-### 1. Create the kind cluster
+```bash
+make all
+```
+
+That's it. One command creates the cluster, builds images, loads them into kind, deploys everything, and wires the topology. Takes about 60 seconds.
+
+### Step by step
 
 ```bash
-make cluster
+make cluster   # Create kind cluster with host port mappings
+make build     # Build sim + controller Docker images
+make load      # Load images into kind (no registry push needed)
+make apply     # Apply namespace, RBAC, and topology configmap
+make run       # Run the topology controller job
+make logs      # Stream controller output
 ```
 
-### 2. Build images and load into kind
+### Watch it wire up
+
+```
+14:47:42  INFO  AOS-CX Lab Topology Controller starting
+14:47:42  INFO  Topology: 4 switches, 4 links
+14:47:42  INFO  Deploying switch pods...
+14:47:42  INFO  Created deployment: spine-1  (NodePort 30881 -> 80)
+14:47:42  INFO  Created deployment: spine-2  (NodePort 30882 -> 80)
+14:47:42  INFO  Created deployment: leaf-1   (NodePort 30883 -> 80)
+14:47:42  INFO  Created deployment: leaf-2   (NodePort 30884 -> 80)
+14:47:49  INFO  All switches ready.
+14:47:51  INFO  Wiring 4 links...
+14:47:51  INFO    Wired  spine-1:1/1/1  <-->  leaf-1:1/1/49
+14:47:51  INFO    Wired  spine-1:1/1/2  <-->  leaf-2:1/1/49
+14:47:51  INFO    Wired  spine-2:1/1/1  <-->  leaf-1:1/1/50
+14:47:51  INFO    Wired  spine-2:1/1/2  <-->  leaf-2:1/1/50
+14:47:51  INFO  Topology wired. Lab is up.
+```
+
+---
+
+## Switch Endpoints
+
+Each switch is permanently exposed on localhost — no port-forwarding required.
+
+| Switch  | Host      | Port  | Username | Password |
+|---------|-----------|-------|----------|----------|
+| spine-1 | localhost | 18881 | admin    | admin    |
+| spine-2 | localhost | 18882 | admin    | admin    |
+| leaf-1  | localhost | 18883 | admin    | admin    |
+| leaf-2  | localhost | 18884 | admin    | admin    |
 
 ```bash
-make build load
+make ports   # Print this table anytime
 ```
 
-> `kind load docker-image` copies images directly into the cluster — no Docker Hub push needed.
-
-### 3. Deploy RBAC and configmap
-
-```bash
-make apply
-```
-
-### 4. Run the topology controller
-
-```bash
-make run
-```
-
-### 5. Watch the controller wire everything up
-
-```bash
-make logs
-```
-
-You'll see output like:
+### Swagger UI
 
 ```
-09:12:01  INFO     AOS-CX Lab Topology Controller starting
-09:12:01  INFO     Topology: 4 switches, 4 links
-09:12:01  INFO     Deploying switch pods...
-09:12:03  INFO     Created deployment: spine-1
-09:12:03  INFO     Created deployment: spine-2
-09:12:03  INFO     Created deployment: leaf-1
-09:12:03  INFO     Created deployment: leaf-2
-09:12:15  INFO       [ready] spine-1
-09:12:17  INFO       [ready] leaf-1
-09:12:18  INFO       [ready] spine-2
-09:12:19  INFO       [ready] leaf-2
-09:12:19  INFO     All switches ready.
-09:12:19  INFO     Wiring 4 links...
-09:12:19  INFO       Wired  spine-1:1/1/1  <-->  leaf-1:1/1/49
-09:12:19  INFO       Wired  spine-1:1/1/2  <-->  leaf-2:1/1/49
-09:12:20  INFO       Wired  spine-2:1/1/1  <-->  leaf-1:1/1/50
-09:12:20  INFO       Wired  spine-2:1/1/2  <-->  leaf-2:1/1/50
-09:12:20  INFO     Topology wired. Lab is up.
+http://localhost:18881/docs
+http://localhost:18882/docs
+http://localhost:18883/docs
+http://localhost:18884/docs
 ```
+
+---
+
+## Using with Argus
+
+Add each switch to [Argus Network Manager](https://github.com/xod442/scoob) using the endpoints above. From inside the Argus Docker container, use `host.docker.internal` instead of `localhost`:
+
+| Name    | IP Address                    | Type   | User  | Pass  |
+|---------|-------------------------------|--------|-------|-------|
+| spine-1 | host.docker.internal:18881    | aos_cx | admin | admin |
+| spine-2 | host.docker.internal:18882    | aos_cx | admin | admin |
+| leaf-1  | host.docker.internal:18883    | aos_cx | admin | admin |
+| leaf-2  | host.docker.internal:18884    | aos_cx | admin | admin |
+
+Argus will poll each switch and discover:
+- **System info** — hostname, platform, firmware version
+- **Port status** — all 52 interfaces with link state (2 up per spine, 2 up per leaf)
+- **VLANs** — VLANs 1, 10, 20, 100 pre-loaded
+- **Neighbors** — each wired port knows its neighbor switch and port
 
 ---
 
 ## Topology
 
-Edit `topology.yaml` (and mirror it in `k8s/topology-configmap.yaml`) to define your lab.
+The default topology is a 2-spine / 2-leaf fabric. Edit `topology.yaml` to define your own.
 
 ```yaml
 switches:
   - name: spine-1
-  - name: spine-2
+    nodeport: 30881      # maps to hostPort 18881 via kind-config.yaml
   - name: leaf-1
-  - name: leaf-2
+    nodeport: 30883
 
 links:
   - endpoints:
       - {switch: spine-1, port: "1/1/1"}
       - {switch: leaf-1,  port: "1/1/49"}
-  # ... more links
 ```
 
-Each switch gets ports `1/1/1` through `1/1/48` plus `mgmt`. All ports start with `link_state: "down"`. The controller sets them `"up"` and populates `neighbor` on both ends of every defined link.
+Each switch has ports `1/1/1` through `1/1/52` (48 copper + 4 SFP uplinks) plus `mgmt`. All ports start `link_state: "down"`. The controller sets wired ports to `"up"` and populates `neighbor` on both ends.
+
+**To add more switches:**
+1. Add entries to `topology.yaml` and `k8s/topology-configmap.yaml`
+2. Add matching `extraPortMappings` to `kind-config.yaml`
+3. Run `make clean && make all` to rebuild
+
+**To rewire without rebuilding:**
+1. Update `k8s/topology-configmap.yaml`
+2. `kubectl apply -f k8s/topology-configmap.yaml`
+3. `make run`
 
 ---
 
-## Querying Switches
-
-Port-forward a switch to your laptop:
+## Querying Switches Directly
 
 ```bash
-kubectl port-forward -n aos-cx-lab svc/spine-1 8881:80 &
-kubectl port-forward -n aos-cx-lab svc/leaf-1  8882:80 &
-```
+# Login and get token
+TOKEN=$(curl -si -X POST http://localhost:18881/rest/v10.04/login \
+  -d "username=admin&password=admin" \
+  | grep -i x-auth-token | awk '{print $2}' | tr -d '\r')
 
-Then use the REST API:
-
-```bash
-# Login
-TOKEN=$(curl -si -X POST http://localhost:8881/rest/v10.04/login \
-  -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"admin"}' \
-  | grep x-auth-token | awk '{print $2}' | tr -d '\r')
-
-# Check interface 1/1/1 — should show link_state: up and neighbor: leaf-1
+# System info
 curl -s -H "x-auth-token: $TOKEN" \
-  http://localhost:8881/rest/v10.04/system/interfaces/1%2F1%2F1 | python3 -m json.tool
+  http://localhost:18881/rest/v10.04/system | python3 -m json.tool
 
-# Swagger UI
-open http://localhost:8881/docs
+# All interfaces (full detail)
+curl -s -H "x-auth-token: $TOKEN" \
+  "http://localhost:18881/rest/v10.04/system/interfaces?depth=2" | python3 -m json.tool
+
+# Single interface — check wiring
+curl -s -H "x-auth-token: $TOKEN" \
+  http://localhost:18881/rest/v10.04/system/interfaces/1%2F1%2F1 | python3 -m json.tool
+
+# VLANs
+curl -s -H "x-auth-token: $TOKEN" \
+  "http://localhost:18881/rest/v10.04/system/vlans?depth=2" | python3 -m json.tool
 ```
-
----
-
-## Customizing the Topology
-
-To rewire the lab after changing `topology.yaml`:
-
-1. Update `k8s/topology-configmap.yaml` to match your new `topology.yaml`.
-2. Reapply the configmap: `kubectl apply -f k8s/topology-configmap.yaml`
-3. Re-run the controller: `make run`
-
-The controller will update existing deployments and rewire all links.
 
 ---
 
@@ -156,11 +178,11 @@ The controller will update existing deployments and rewire all links.
 ```
 aos-cx-lab/
 ├── sim/
-│   ├── main.py            # AOS-CX switch simulator (FastAPI)
+│   ├── main.py            # AOS-CX switch simulator (FastAPI, 52 ports)
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── controller/
-│   ├── controller.py      # Topology controller — deploys pods and wires ports
+│   ├── controller.py      # Reads topology.yaml, deploys pods, wires ports
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── k8s/
@@ -168,7 +190,8 @@ aos-cx-lab/
 │   ├── controller-rbac.yaml
 │   ├── topology-configmap.yaml
 │   └── controller-job.yaml
-├── topology.yaml           # Source of truth for your lab topology
+├── kind-config.yaml        # Cluster config with host port mappings
+├── topology.yaml           # Source of truth for lab topology
 ├── Makefile
 └── README.md
 ```
@@ -178,5 +201,5 @@ aos-cx-lab/
 ## Teardown
 
 ```bash
-make clean    # deletes the entire kind cluster
+make clean    # Deletes the entire kind cluster
 ```
