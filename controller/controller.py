@@ -113,15 +113,21 @@ def deploy_switch(apps: client.AppsV1Api, core: client.CoreV1Api, switch: dict):
         else:
             raise
 
-    # Create service (delete and recreate if it already exists so type can change)
+    # Create service — skip if it already has the right NodePort, replace otherwise
     try:
-        core.create_namespaced_service(NAMESPACE, service)
-        log.info("Created service: %s  (NodePort %s -> 80)", name, nodeport or "auto")
-    except client.exceptions.ApiException as e:
-        if e.status == 409:
+        existing = core.read_namespaced_service(name, NAMESPACE)
+        existing_np = (existing.spec.ports or [{}])[0].node_port if existing.spec.ports else None
+        if existing_np == nodeport:
+            log.info("Service unchanged: %s  (NodePort %s)", name, nodeport)
+        else:
             core.delete_namespaced_service(name, NAMESPACE)
+            time.sleep(1)
             core.create_namespaced_service(NAMESPACE, service)
             log.info("Replaced service: %s  (NodePort %s -> 80)", name, nodeport or "auto")
+    except client.exceptions.ApiException as e:
+        if e.status == 404:
+            core.create_namespaced_service(NAMESPACE, service)
+            log.info("Created service: %s  (NodePort %s -> 80)", name, nodeport or "auto")
         else:
             raise
 

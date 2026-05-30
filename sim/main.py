@@ -77,7 +77,12 @@ SYSTEM_INFO = {
 
 @app.post("/rest/v10.04/login")
 async def login(request: Request):
-    body = await request.json()
+    ct = request.headers.get("content-type", "")
+    if "application/json" in ct:
+        body = await request.json()
+    else:
+        form = await request.form()
+        body = dict(form)
     if VALID_USERS.get(body.get("username")) != body.get("password"):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     token = str(uuid.uuid4())
