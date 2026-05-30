@@ -1,0 +1,31 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: topology-controller
+  namespace: aos-cx-lab
+spec:
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      serviceAccountName: topology-controller
+      restartPolicy: Never
+      containers:
+        - name: controller
+          image: xod442/aos-cx-controller:latest
+          imagePullPolicy: Never
+          env:
+            - name: NAMESPACE
+              value: aos-cx-lab
+            - name: SIM_IMAGE
+              value: xod442/aos-cx-sim:latest
+            - name: TOPOLOGY_FILE
+              value: /config/topology.yaml
+            - name: READY_TIMEOUT
+              value: "120"
+          volumeMounts:
+            - name: topology
+              mountPath: /config
+      volumes:
+        - name: topology
+          configMap:
+            name: topology

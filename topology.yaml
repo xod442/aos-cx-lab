@@ -1,0 +1,32 @@
+# AOS-CX Virtual Lab Topology
+# Spine-leaf: 2 spines, 2 leaves
+# nodeport maps to hostPort in kind-config.yaml (localhost:1888x from the host)
+
+switches:
+  - name: spine-1
+    nodeport: 30881
+  - name: spine-2
+    nodeport: 30882
+  - name: leaf-1
+    nodeport: 30883
+  - name: leaf-2
+    nodeport: 30884
+
+links:
+  # Spine-1 uplinks
+  - endpoints:
+      - {switch: spine-1, port: "1/1/1"}
+      - {switch: leaf-1,  port: "1/1/49"}
+
+  - endpoints:
+      - {switch: spine-1, port: "1/1/2"}
+      - {switch: leaf-2,  port: "1/1/49"}
+
+  # Spine-2 uplinks
+  - endpoints:
+      - {switch: spine-2, port: "1/1/1"}
+      - {switch: leaf-1,  port: "1/1/50"}
+
+  - endpoints:
+      - {switch: spine-2, port: "1/1/2"}
+      - {switch: leaf-2,  port: "1/1/50"}
