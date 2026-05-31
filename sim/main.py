@@ -46,6 +46,7 @@ def default_interfaces():
             "mtu": 9198,
             "vlan_mode": "access",
             "vlan_tag": {"1": "/rest/v10.04/system/vlans/1"},
+            "ip4_address": None,
             "neighbor": None,  # set by topology controller when port is connected
         }
     ifaces["mgmt"] = {
@@ -69,8 +70,8 @@ def default_vlans():
         100: {"id": 100, "name": "SERVERS",         "admin": "up", "description": "Server VLAN"},
     }
 
-INTERFACES = default_interfaces()
-VLANS      = default_vlans()
+INTERFACES  = default_interfaces()
+VLANS       = default_vlans()
 SYSTEM_INFO = {
     "hostname": SWITCH_NAME,
     "platform_name": "X86-64",
@@ -78,6 +79,19 @@ SYSTEM_INFO = {
     "software_info": {"build_id": "FL.10.04.0001"},
     "mgmt_intf_status": {"ip": "0.0.0.0", "default_gateway": ""},
     "capacities": {"max_vlans": 4094},
+}
+
+UPTIME_START = time.time()
+
+# Static routes: {prefix: {"next_hop": str, "distance": int, "metric": int}}
+ROUTES: dict = {}
+
+# BGP configuration
+BGP_CONFIG: dict = {
+    "asn": None,
+    "router_id": None,
+    "neighbors": {},   # {ip: {"remote_as": int, "added_at": float}}
+    "networks":  [],   # [prefix, ...]
 }
 
 # ═══════════════════════════════════════════════════════════════
