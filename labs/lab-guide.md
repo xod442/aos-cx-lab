@@ -154,9 +154,40 @@ spine-1# show running-config
 
 Notice the configuration is currently minimal — just VLANs and interface definitions.
 
+### 1.8 Check interface traffic counters
+
+Even with no user traffic, the wired uplinks are carrying control-plane packets. Check the counters:
+
+```
+spine-1# show interfaces counters
+```
+
+Ports `1/1/1` and `1/1/2` should show non-zero packet and byte counts that grow each time you run the command. All other ports show zeros — they have no physical connection.
+
+Drill into a single interface for a clean view:
+
+```
+spine-1# show interfaces counters 1/1/1
+```
+
+Check only the error and drop columns across all interfaces:
+
+```
+spine-1# show interfaces counters errors
+```
+
+In a healthy fabric, errors and drops should all be zero.
+
+Reset the counters and watch them climb from zero:
+
+```
+spine-1# clear interface counters
+spine-1# show interfaces counters 1/1/1
+```
+
 ---
 
-**Lab 1 complete. You can now navigate CLI modes, read interface and LLDP state, and understand the physical topology.**
+**Lab 1 complete. You can now navigate CLI modes, read interface and LLDP state, check traffic counters, and understand the physical topology.**
 
 ---
 
@@ -457,7 +488,40 @@ Trace the path:
 leaf-1# traceroute 10.0.4.1
 ```
 
-### 3.7 Add a static route on the spines
+### 3.7 Simulate a link failure with shutdown
+
+Shut down the uplink on spine-1 toward leaf-1 and observe how the topology changes:
+
+```
+spine-1# configure terminal
+spine-1(config)# interface 1/1/1
+spine-1(config-if)# shutdown
+spine-1(config-if)# end
+```
+
+Now check the effects immediately:
+
+```
+spine-1# show lldp neighbors
+spine-1# show interfaces counters
+spine-1# show ip route
+```
+
+Expected: `leaf-1` disappears from `show lldp neighbors`. Port `1/1/1` shows zero counters. Any static or dynamic routes that depended on that link are affected.
+
+Restore the link:
+
+```
+spine-1# configure terminal
+spine-1(config)# interface 1/1/1
+spine-1(config-if)# no shutdown
+spine-1(config-if)# end
+spine-1# show lldp neighbors
+```
+
+The neighbor reappears. This exercise mimics a real troubleshooting scenario: a port goes dark, LLDP drops, routing adjacencies fall, traffic fails. Knowing which command caused it (and how to reverse it) is a core operational skill.
+
+### 3.8 Add a static route on the spines
 
 The spines need to know how to reach the leaf networks. Add a static route on spine-1 pointing to the leaf-1 subnet:
 
@@ -468,7 +532,7 @@ spine-1(config)# end
 spine-1# show ip route
 ```
 
-### 3.8 Save all configurations
+### 3.9 Save all configurations
 
 On each switch:
 
@@ -951,9 +1015,9 @@ leaf-2# write memory
 
 | Lab | Topic | Key Commands |
 |-----|-------|-------------|
-| 1 | CLI navigation and topology discovery | `show system`, `show interfaces brief`, `show lldp neighbors`, `?` |
+| 1 | CLI navigation and topology discovery | `show system`, `show interfaces brief`, `show lldp neighbors`, `show interfaces counters`, `?` |
 | 2 | VLAN configuration | `vlan`, `name`, `vlan access`, `show vlan` |
-| 3 | Layer 3 interfaces and static routing | `ip address`, `ip route`, `show ip route`, `ping`, `traceroute` |
+| 3 | Layer 3 interfaces and static routing | `ip address`, `ip route`, `show ip route`, `ping`, `traceroute`, `shutdown` |
 | 4 | BGP configuration | `router bgp`, `neighbor`, `network`, `show bgp summary`, `show bgp neighbors` |
 | 5 | OSPF configuration | `router ospf`, `ip ospf area`, `ip ospf cost`, `show ip ospf neighbors`, `show ip ospf database` |
 
@@ -981,6 +1045,10 @@ show interfaces brief          All interfaces in a table
 show interfaces <name>         Single interface detail
 show vlan                      VLAN table
 show lldp neighbors            Physical neighbor table
+show interfaces counters        Packet/byte counters for all interfaces
+show interfaces counters <name> Counters for a single interface
+show interfaces counters errors Error and drop counters
+clear interface counters        Reset all interface counters
 show ip interface              L3 interface summary
 show ip route                  Routing table (C/S/O/B codes)
 show ip ospf                   OSPF process summary
