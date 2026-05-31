@@ -88,17 +88,23 @@ def deploy_switch(apps: client.AppsV1Api, core: client.CoreV1Api, switch: dict):
         ),
     )
 
-    nodeport = switch.get("nodeport")
-    svc_port = client.V1ServicePort(port=80, target_port=80)
+    nodeport     = switch.get("nodeport")
+    ssh_nodeport = switch.get("ssh_nodeport")
+
+    rest_port = client.V1ServicePort(name="rest", port=80, target_port=80)
     if nodeport:
-        svc_port.node_port = nodeport
+        rest_port.node_port = nodeport
+
+    ssh_port = client.V1ServicePort(name="ssh", port=2222, target_port=2222)
+    if ssh_nodeport:
+        ssh_port.node_port = ssh_nodeport
 
     service = client.V1Service(
         metadata=client.V1ObjectMeta(name=name, namespace=NAMESPACE),
         spec=client.V1ServiceSpec(
             type="NodePort",
             selector=label,
-            ports=[svc_port],
+            ports=[rest_port, ssh_port],
         ),
     )
 
@@ -118,16 +124,16 @@ def deploy_switch(apps: client.AppsV1Api, core: client.CoreV1Api, switch: dict):
         existing = core.read_namespaced_service(name, NAMESPACE)
         existing_np = (existing.spec.ports or [{}])[0].node_port if existing.spec.ports else None
         if existing_np == nodeport:
-            log.info("Service unchanged: %s  (NodePort %s)", name, nodeport)
+            log.info("Service unchanged: %s  (REST:%s SSH:%s)", name, nodeport, ssh_nodeport)
         else:
             core.delete_namespaced_service(name, NAMESPACE)
             time.sleep(1)
             core.create_namespaced_service(NAMESPACE, service)
-            log.info("Replaced service: %s  (NodePort %s -> 80)", name, nodeport or "auto")
+            log.info("Replaced service: %s  (REST:%s SSH:%s)", name, nodeport or "auto", ssh_nodeport or "auto")
     except client.exceptions.ApiException as e:
         if e.status == 404:
             core.create_namespaced_service(NAMESPACE, service)
-            log.info("Created service: %s  (NodePort %s -> 80)", name, nodeport or "auto")
+            log.info("Created service: %s  (REST:%s SSH:%s)", name, nodeport or "auto", ssh_nodeport or "auto")
         else:
             raise
 

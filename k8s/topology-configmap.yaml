@@ -8,12 +8,16 @@ data:
     switches:
       - name: spine-1
         nodeport: 30881
+        ssh_nodeport: 31881
       - name: spine-2
         nodeport: 30882
+        ssh_nodeport: 31882
       - name: leaf-1
         nodeport: 30883
+        ssh_nodeport: 31883
       - name: leaf-2
         nodeport: 30884
+        ssh_nodeport: 31884
 
     links:
       - endpoints:

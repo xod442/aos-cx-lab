@@ -35,15 +35,18 @@ run:
 logs:
 	kubectl logs -n $(NAMESPACE) -l job-name=topology-controller -f --tail=100
 
-# Print the switch access table for Argus
+# Print the switch access table
 ports:
 	@echo ""
-	@echo "Switch endpoints (add these to Argus):"
-	@echo "---------------------------------------"
-	@echo "  spine-1   localhost:18881   admin/admin"
-	@echo "  spine-2   localhost:18882   admin/admin"
-	@echo "  leaf-1    localhost:18883   admin/admin"
-	@echo "  leaf-2    localhost:18884   admin/admin"
+	@echo "Switch endpoints:"
+	@echo "---------------------------------------------------------"
+	@echo "  Switch    REST API               SSH CLI"
+	@echo "  spine-1   localhost:18881         ssh admin@localhost -p 22881"
+	@echo "  spine-2   localhost:18882         ssh admin@localhost -p 22882"
+	@echo "  leaf-1    localhost:18883         ssh admin@localhost -p 22883"
+	@echo "  leaf-2    localhost:18884         ssh admin@localhost -p 22884"
+	@echo ""
+	@echo "  Credentials: admin / admin"
 	@echo ""
 
 # Delete and recreate cluster from scratch

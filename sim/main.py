@@ -1,3 +1,4 @@
+import asyncio
 import os
 import uuid
 import time
@@ -6,6 +7,14 @@ from fastapi.responses import JSONResponse
 import uvicorn
 
 app = FastAPI(title="AOS-CX Simulator", version="10.04")
+
+
+@app.on_event("startup")
+async def _start_ssh():
+    import ssh_server
+    SSH_PORT = int(os.getenv("SSH_PORT", "2222"))
+    await ssh_server.start(port=SSH_PORT)
+    asyncio.get_event_loop().create_task(asyncio.sleep(0))  # yield to let server bind
 
 SWITCH_NAME = os.getenv("SWITCH_NAME", "aos-cx-sim")
 

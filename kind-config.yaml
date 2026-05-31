@@ -3,6 +3,7 @@ apiVersion: kind.x-k8s.io/v1alpha4
 nodes:
 - role: control-plane
   extraPortMappings:
+  # REST API ports
   - containerPort: 30881
     hostPort: 18881
     protocol: TCP
@@ -14,4 +15,17 @@ nodes:
     protocol: TCP
   - containerPort: 30884
     hostPort: 18884
+    protocol: TCP
+  # SSH ports
+  - containerPort: 31881
+    hostPort: 22881
+    protocol: TCP
+  - containerPort: 31882
+    hostPort: 22882
+    protocol: TCP
+  - containerPort: 31883
+    hostPort: 22883
+    protocol: TCP
+  - containerPort: 31884
+    hostPort: 22884
     protocol: TCP
