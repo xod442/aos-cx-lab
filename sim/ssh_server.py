@@ -23,10 +23,11 @@ class AosCXSession(asyncssh.SSHServerSession):
     )
 
     def __init__(self):
-        self._chan    = None
-        self._buf     = ""
-        self._mode    = "exec"      # exec | config | config-vlan | config-if
-        self._context = None        # current vlan id (int) or iface name (str)
+        self._chan      = None
+        self._buf       = ""
+        self._mode      = "exec"      # exec | config | config-vlan | config-if
+        self._context   = None        # current vlan id (int) or iface name (str)
+        self._last_char = None
 
     # ── asyncssh hooks ────────────────────────────────────────────────────────
 
@@ -49,6 +50,10 @@ class AosCXSession(asyncssh.SSHServerSession):
     def data_received(self, data, datatype):
         for char in data:
             if char in ("\r", "\n"):
+                if char == "\n" and self._last_char == "\r":
+                    self._last_char = char
+                    continue  # skip bare \n following \r — already handled
+                self._last_char = char
                 self._chan.write("\r\n")
                 cmd = self._buf.strip()
                 self._buf = ""
@@ -56,8 +61,10 @@ class AosCXSession(asyncssh.SSHServerSession):
                     result = self._dispatch(cmd)
                     if result:
                         self._chan.write(result)
-                if self._chan.is_open():
+                try:
                     self._chan.write(self._prompt())
+                except Exception:
+                    pass
 
             elif char == "\x03":            # Ctrl-C
                 self._buf = ""
