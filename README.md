@@ -17,7 +17,7 @@ topology.yaml  ──►  Topology Controller  ──►  K8s Deployments (one p
 1. You define switches and links in `topology.yaml`.
 2. The **Topology Controller** (a K8s Job) reads the YAML and creates a Deployment + NodePort Service for each switch.
 3. Once all switch pods are ready, the controller logs into each switch and PATCHes the interface state on both ends of every link — setting `link_state: "up"` and recording the neighbor.
-4. Each switch is permanently reachable on `localhost:1888x` — no port-forwarding needed.
+4. Each switch is permanently reachable on `localhost:1888x` (REST) and `localhost:2288x` (SSH) — no port-forwarding needed.
 
 ---
 
@@ -36,7 +36,7 @@ topology.yaml  ──►  Topology Controller  ──►  K8s Deployments (one p
 make all
 ```
 
-That's it. One command creates the cluster, builds images, loads them into kind, deploys everything, and wires the topology. Takes about 60 seconds.
+One command creates the cluster, builds images, loads them into kind, deploys everything, and wires the topology. Takes about 60 seconds.
 
 ### Step by step
 
@@ -44,7 +44,7 @@ That's it. One command creates the cluster, builds images, loads them into kind,
 make cluster   # Create kind cluster with host port mappings
 make build     # Build sim + controller Docker images
 make load      # Load images into kind (no registry push needed)
-make apply     # Apply namespace, RBAC, and topology configmap
+make apply     # Apply namespace, RBAC, configmap, and SSH host key secret
 make run       # Run the topology controller job
 make logs      # Stream controller output
 ```
@@ -52,20 +52,20 @@ make logs      # Stream controller output
 ### Watch it wire up
 
 ```
-14:47:42  INFO  AOS-CX Lab Topology Controller starting
-14:47:42  INFO  Topology: 4 switches, 4 links
-14:47:42  INFO  Deploying switch pods...
-14:47:42  INFO  Created deployment: spine-1  (NodePort 30881 -> 80)
-14:47:42  INFO  Created deployment: spine-2  (NodePort 30882 -> 80)
-14:47:42  INFO  Created deployment: leaf-1   (NodePort 30883 -> 80)
-14:47:42  INFO  Created deployment: leaf-2   (NodePort 30884 -> 80)
-14:47:49  INFO  All switches ready.
-14:47:51  INFO  Wiring 4 links...
-14:47:51  INFO    Wired  spine-1:1/1/1  <-->  leaf-1:1/1/49
-14:47:51  INFO    Wired  spine-1:1/1/2  <-->  leaf-2:1/1/49
-14:47:51  INFO    Wired  spine-2:1/1/1  <-->  leaf-1:1/1/50
-14:47:51  INFO    Wired  spine-2:1/1/2  <-->  leaf-2:1/1/50
-14:47:51  INFO  Topology wired. Lab is up.
+17:08:31  INFO  AOS-CX Lab Topology Controller starting
+17:08:31  INFO  Topology: 4 switches, 4 links
+17:08:31  INFO  Deploying switch pods...
+17:08:31  INFO  Created service: spine-1  (REST:30881 SSH:31881)
+17:08:31  INFO  Created service: spine-2  (REST:30882 SSH:31882)
+17:08:31  INFO  Created service: leaf-1   (REST:30883 SSH:31883)
+17:08:31  INFO  Created service: leaf-2   (REST:30884 SSH:31884)
+17:08:40  INFO  All switches ready.
+17:08:42  INFO  Wiring 4 links...
+17:08:42  INFO    Wired  spine-1:1/1/1  <-->  leaf-1:1/1/49
+17:08:42  INFO    Wired  spine-1:1/1/2  <-->  leaf-2:1/1/49
+17:08:42  INFO    Wired  spine-2:1/1/1  <-->  leaf-1:1/1/50
+17:08:42  INFO    Wired  spine-2:1/1/2  <-->  leaf-2:1/1/50
+17:08:42  INFO  Topology wired. Lab is up.
 ```
 
 ---
@@ -74,82 +74,128 @@ make logs      # Stream controller output
 
 Each switch is permanently exposed on localhost — no port-forwarding required.
 
-| Switch  | Host      | Port  | Username | Password |
-|---------|-----------|-------|----------|----------|
-| spine-1 | localhost | 18881 | admin    | admin    |
-| spine-2 | localhost | 18882 | admin    | admin    |
-| leaf-1  | localhost | 18883 | admin    | admin    |
-| leaf-2  | localhost | 18884 | admin    | admin    |
+| Switch  | REST API              | SSH CLI                            | User  | Pass  |
+|---------|-----------------------|------------------------------------|-------|-------|
+| spine-1 | http://localhost:18881 | `ssh admin@localhost -p 22881`    | admin | admin |
+| spine-2 | http://localhost:18882 | `ssh admin@localhost -p 22882`    | admin | admin |
+| leaf-1  | http://localhost:18883 | `ssh admin@localhost -p 22883`    | admin | admin |
+| leaf-2  | http://localhost:18884 | `ssh admin@localhost -p 22884`    | admin | admin |
 
 ```bash
 make ports   # Print this table anytime
 ```
 
-### Swagger UI
+---
+
+## SSH CLI (Hands-on Practice)
+
+Each switch runs a full interactive AOS-CX CLI over SSH. Connect with:
+
+```bash
+ssh admin@localhost -p 22881
+# Password: admin
+```
+
+### Available commands
+
+**EXEC mode** (`switch#`)
+
+```
+show version
+show interfaces [brief | <name>]
+show vlan [<id>]
+show lldp neighbors
+show running-config
+show ip interface
+configure terminal
+exit
+```
+
+**CONFIG mode** (`switch(config)#`)
+
+```
+hostname <name>
+vlan <id>
+interface <name>
+end
+exit
+```
+
+**VLAN config mode** (`switch(config-vlan-N)#`)
+
+```
+name <vlan-name>
+exit
+```
+
+**Interface config mode** (`switch(config-if)#`)
+
+```
+description <text>
+shutdown
+no shutdown
+mtu <bytes>
+vlan access <id>
+exit
+```
+
+Type `?` at any prompt for context-sensitive help.
+
+### LLDP neighbors
+
+The wired links are reflected in LLDP. From `spine-1`:
+
+```
+spine-1# show lldp neighbors
+
+Local Port       Neighbor             Remote Port      Capabilities
+------------------------------------------------------------------------
+1/1/1            leaf-1               1/1/49           B, R
+1/1/2            leaf-2               1/1/49           B, R
+```
+
+From `leaf-1`:
+
+```
+leaf-1# show lldp neighbors
+
+Local Port       Neighbor             Remote Port      Capabilities
+------------------------------------------------------------------------
+1/1/49           spine-1              1/1/1            B, R
+1/1/50           spine-2              1/1/1            B, R
+```
+
+### Persistent SSH host key
+
+The SSH host key is stored in a Kubernetes Secret (`k8s/ssh-host-key-secret.yaml`) and mounted into every pod. The fingerprint never changes across rebuilds:
+
+```
+SHA256:Eb+iiSpJy0idSmEc39VHaD7E8EqeeGMDA72c0RAHpEM
+```
+
+If you do see a host key warning after a fresh `make all`, clear the old entries once:
+
+```bash
+ssh-keygen -R '[localhost]:22881'
+ssh-keygen -R '[localhost]:22882'
+ssh-keygen -R '[localhost]:22883'
+ssh-keygen -R '[localhost]:22884'
+```
+
+---
+
+## REST API
+
+Each switch exposes AOS-CX REST API v10.04. Browse the Swagger UI:
 
 ```
 http://localhost:18881/docs
-http://localhost:18882/docs
-http://localhost:18883/docs
-http://localhost:18884/docs
 ```
 
----
-
-## Using with Argus
-
-Add each switch to [Argus Network Manager](https://github.com/xod442/scoob) using the endpoints above. From inside the Argus Docker container, use `host.docker.internal` instead of `localhost`:
-
-| Name    | IP Address                    | Type   | User  | Pass  |
-|---------|-------------------------------|--------|-------|-------|
-| spine-1 | host.docker.internal:18881    | aos_cx | admin | admin |
-| spine-2 | host.docker.internal:18882    | aos_cx | admin | admin |
-| leaf-1  | host.docker.internal:18883    | aos_cx | admin | admin |
-| leaf-2  | host.docker.internal:18884    | aos_cx | admin | admin |
-
-Argus will poll each switch and discover:
-- **System info** — hostname, platform, firmware version
-- **Port status** — all 52 interfaces with link state (2 up per spine, 2 up per leaf)
-- **VLANs** — VLANs 1, 10, 20, 100 pre-loaded
-- **Neighbors** — each wired port knows its neighbor switch and port
-
----
-
-## Topology
-
-The default topology is a 2-spine / 2-leaf fabric. Edit `topology.yaml` to define your own.
-
-```yaml
-switches:
-  - name: spine-1
-    nodeport: 30881      # maps to hostPort 18881 via kind-config.yaml
-  - name: leaf-1
-    nodeport: 30883
-
-links:
-  - endpoints:
-      - {switch: spine-1, port: "1/1/1"}
-      - {switch: leaf-1,  port: "1/1/49"}
-```
-
-Each switch has ports `1/1/1` through `1/1/52` (48 copper + 4 SFP uplinks) plus `mgmt`. All ports start `link_state: "down"`. The controller sets wired ports to `"up"` and populates `neighbor` on both ends.
-
-**To add more switches:**
-1. Add entries to `topology.yaml` and `k8s/topology-configmap.yaml`
-2. Add matching `extraPortMappings` to `kind-config.yaml`
-3. Run `make clean && make all` to rebuild
-
-**To rewire without rebuilding:**
-1. Update `k8s/topology-configmap.yaml`
-2. `kubectl apply -f k8s/topology-configmap.yaml`
-3. `make run`
-
----
-
-## Querying Switches Directly
+### Example queries
 
 ```bash
-# Login and get token
+# Login and capture token
 TOKEN=$(curl -si -X POST http://localhost:18881/rest/v10.04/login \
   -d "username=admin&password=admin" \
   | grep -i x-auth-token | awk '{print $2}' | tr -d '\r')
@@ -158,7 +204,7 @@ TOKEN=$(curl -si -X POST http://localhost:18881/rest/v10.04/login \
 curl -s -H "x-auth-token: $TOKEN" \
   http://localhost:18881/rest/v10.04/system | python3 -m json.tool
 
-# All interfaces (full detail)
+# All interfaces
 curl -s -H "x-auth-token: $TOKEN" \
   "http://localhost:18881/rest/v10.04/system/interfaces?depth=2" | python3 -m json.tool
 
@@ -173,25 +219,86 @@ curl -s -H "x-auth-token: $TOKEN" \
 
 ---
 
+## Using with Argus
+
+Add each switch to [Argus Network Manager](https://github.com/xod442/scoob) using the endpoints below. From inside the Argus Docker container, use `host.docker.internal` instead of `localhost`:
+
+| Name    | IP Address                     | Type   | User  | Pass  |
+|---------|--------------------------------|--------|-------|-------|
+| spine-1 | host.docker.internal:18881     | aos_cx | admin | admin |
+| spine-2 | host.docker.internal:18882     | aos_cx | admin | admin |
+| leaf-1  | host.docker.internal:18883     | aos_cx | admin | admin |
+| leaf-2  | host.docker.internal:18884     | aos_cx | admin | admin |
+
+Argus will poll each switch and discover:
+- **System info** — hostname, platform, firmware version
+- **Port status** — all 52 interfaces with link state (2 up per spine, 2 up per leaf)
+- **VLANs** — VLANs 1, 10, 20, 100 pre-loaded
+- **Neighbors** — each wired port knows its neighbor switch and port
+
+---
+
+## Topology
+
+The default topology is a 2-spine / 2-leaf fabric:
+
+```
+        spine-1          spine-2
+        1/1/1  1/1/2    1/1/1  1/1/2
+          |      |        |      |
+       1/1/49  1/1/49  1/1/50  1/1/50
+        leaf-1              leaf-2
+```
+
+Edit `topology.yaml` (and `k8s/topology-configmap.yaml`) to define your own:
+
+```yaml
+switches:
+  - name: spine-1
+    nodeport: 30881        # maps to hostPort 18881 via kind-config.yaml
+    ssh_nodeport: 31881    # maps to hostPort 22881
+
+links:
+  - endpoints:
+      - {switch: spine-1, port: "1/1/1"}
+      - {switch: leaf-1,  port: "1/1/49"}
+```
+
+Each switch has ports `1/1/1` through `1/1/52` plus `mgmt`. All ports start `link_state: "down"`. The controller sets wired ports to `"up"` and populates `neighbor` on both ends.
+
+**To add more switches:**
+1. Add entries to `topology.yaml` and `k8s/topology-configmap.yaml`
+2. Add matching `extraPortMappings` to `kind-config.yaml`
+3. Run `make clean && make all` to rebuild
+
+**To rewire without rebuilding:**
+1. Update `k8s/topology-configmap.yaml`
+2. `kubectl apply -f k8s/topology-configmap.yaml`
+3. `make run`
+
+---
+
 ## Project Structure
 
 ```
 aos-cx-lab/
 ├── sim/
-│   ├── main.py            # AOS-CX switch simulator (FastAPI, 52 ports)
+│   ├── main.py                 # AOS-CX REST API simulator (FastAPI, 52 ports)
+│   ├── ssh_server.py           # AOS-CX interactive SSH CLI (asyncssh)
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── controller/
-│   ├── controller.py      # Reads topology.yaml, deploys pods, wires ports
+│   ├── controller.py           # Reads topology, deploys pods, wires ports
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── k8s/
 │   ├── namespace.yaml
 │   ├── controller-rbac.yaml
+│   ├── controller-job.yaml
 │   ├── topology-configmap.yaml
-│   └── controller-job.yaml
-├── kind-config.yaml        # Cluster config with host port mappings
-├── topology.yaml           # Source of truth for lab topology
+│   └── ssh-host-key-secret.yaml  # Persistent SSH host key
+├── kind-config.yaml            # Cluster config with host port mappings
+├── topology.yaml               # Source of truth for lab topology
 ├── Makefile
 └── README.md
 ```
@@ -202,4 +309,10 @@ aos-cx-lab/
 
 ```bash
 make clean    # Deletes the entire kind cluster
+```
+
+To rebuild from scratch:
+
+```bash
+make clean && make all
 ```
