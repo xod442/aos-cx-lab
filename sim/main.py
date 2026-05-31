@@ -83,7 +83,8 @@ SYSTEM_INFO = {
     "capacities": {"max_vlans": 4094},
 }
 
-UPTIME_START = time.time()
+UPTIME_START        = time.time()
+COUNTER_RESET_TIME  = UPTIME_START   # updated by "clear interface counters"
 
 # Static routes: {prefix: {"next_hop": str, "distance": int, "metric": int}}
 ROUTES: dict = {}

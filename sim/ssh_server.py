@@ -184,6 +184,13 @@ class AosCXSession(asyncssh.SSHServerSession):
                 return "\r\nCopying configuration: [OK]\r\n\r\n"
             return "% Incomplete command\r\n"
 
+        if verb == "clear":
+            if len(tokens) >= 3 and tokens[1].lower() == "interface" and tokens[2].lower() == "counters":
+                import main as m
+                m.COUNTER_RESET_TIME = time.time()
+                return "\r\nInterface counters cleared.\r\n\r\n"
+            return "% Incomplete command\r\n"
+
         return "% Unknown command. Type ? for help.\r\n"
 
     # ── Show commands ─────────────────────────────────────────────────────────
@@ -204,6 +211,16 @@ class AosCXSession(asyncssh.SSHServerSession):
             rest = tokens[1:]
             if rest and rest[0].lower() == "brief":
                 return self._fmt_iface_brief(m.INTERFACES)
+            if rest and rest[0].lower() == "counters":
+                sub2  = rest[1].lower() if len(rest) > 1 else ""
+                if sub2 == "errors":
+                    return self._fmt_iface_counters_errors(m.INTERFACES, m.COUNTER_RESET_TIME)
+                if sub2 and sub2 != "errors":
+                    name = " ".join(rest[1:])
+                    if name in m.INTERFACES:
+                        return self._fmt_iface_counters_detail(name, m.INTERFACES[name], m.COUNTER_RESET_TIME)
+                    return f"% Interface {name} not found\r\n"
+                return self._fmt_iface_counters(m.INTERFACES, m.COUNTER_RESET_TIME)
             if rest:
                 name = " ".join(rest)
                 if name in m.INTERFACES:
@@ -440,8 +457,10 @@ class AosCXSession(asyncssh.SSHServerSession):
         iface = m.INTERFACES.get(self._context, {})
 
         if verb == "shutdown":
-            iface["admin_state"] = "down"
-            iface["link_state"]  = "down"
+            iface["admin_state"]      = "down"
+            iface["link_state"]       = "down"
+            iface["_neighbor_cache"]  = iface.get("neighbor")
+            iface["neighbor"]         = None
             return ""
 
         if verb == "no":
@@ -450,6 +469,9 @@ class AosCXSession(asyncssh.SSHServerSession):
             sub = tokens[1].lower()
             if sub == "shutdown":
                 iface["admin_state"] = "up"
+                iface["link_state"]  = "up"
+                if iface.get("_neighbor_cache") is not None:
+                    iface["neighbor"] = iface.pop("_neighbor_cache")
                 return ""
             if sub == "ip" and len(tokens) >= 3 and tokens[2].lower() == "address":
                 iface["ip4_address"] = None
@@ -847,6 +869,54 @@ class AosCXSession(asyncssh.SSHServerSession):
         rows.append("")
         return "\r\n".join(rows) + "\r\n"
 
+    def _fmt_iface_counters(self, interfaces, reset_time):
+        hdr = (f"{'Interface':<16} {'In-Packets':>14} {'In-Bytes':>16} "
+               f"{'In-Err':>7} {'In-Drop':>8}  "
+               f"{'Out-Packets':>14} {'Out-Bytes':>16} {'Out-Err':>8} {'Out-Drop':>9}")
+        rows = ["\r\n", hdr, "-" * 115]
+        for name, iface in sorted(interfaces.items(), key=lambda x: _sort_iface(x[0])):
+            if iface.get("type") == "oobm":
+                continue
+            c = _iface_counters(name, iface, reset_time)
+            rows.append(
+                f"{name:<16} {c['in_pkts']:>14,} {c['in_bytes']:>16,} "
+                f"{c['in_err']:>7,} {c['in_drop']:>8,}  "
+                f"{c['out_pkts']:>14,} {c['out_bytes']:>16,} {c['out_err']:>8,} {c['out_drop']:>9,}"
+            )
+        rows.append("")
+        return "\r\n".join(rows) + "\r\n"
+
+    def _fmt_iface_counters_detail(self, name, iface, reset_time):
+        c = _iface_counters(name, iface, reset_time)
+        return (
+            f"\r\nInterface {name} Counters:\r\n"
+            f"  Input:\r\n"
+            f"    Packets  : {c['in_pkts']:>16,}\r\n"
+            f"    Bytes    : {c['in_bytes']:>16,}\r\n"
+            f"    Errors   : {c['in_err']:>16,}\r\n"
+            f"    Drops    : {c['in_drop']:>16,}\r\n"
+            f"  Output:\r\n"
+            f"    Packets  : {c['out_pkts']:>16,}\r\n"
+            f"    Bytes    : {c['out_bytes']:>16,}\r\n"
+            f"    Errors   : {c['out_err']:>16,}\r\n"
+            f"    Drops    : {c['out_drop']:>16,}\r\n"
+            "\r\n"
+        )
+
+    def _fmt_iface_counters_errors(self, interfaces, reset_time):
+        hdr  = f"{'Interface':<16} {'In-Errors':>10} {'In-Drops':>10} {'Out-Errors':>11} {'Out-Drops':>10} {'Collisions':>11}"
+        rows = ["\r\n", hdr, "-" * 72]
+        for name, iface in sorted(interfaces.items(), key=lambda x: _sort_iface(x[0])):
+            if iface.get("type") == "oobm":
+                continue
+            c = _iface_counters(name, iface, reset_time)
+            rows.append(
+                f"{name:<16} {c['in_err']:>10,} {c['in_drop']:>10,} "
+                f"{c['out_err']:>11,} {c['out_drop']:>10,} {'0':>11}"
+            )
+        rows.append("")
+        return "\r\n".join(rows) + "\r\n"
+
     def _fmt_ospf(self, ospf_config, interfaces, info):
         if not ospf_config.get("process_id"):
             return "\r\n% OSPF is not configured\r\n\r\n"
@@ -1080,6 +1150,9 @@ class AosCXSession(asyncssh.SSHServerSession):
                 "  show version                    Software version and platform\r\n"
                 "  show system                     System status (uptime, CPU, memory)\r\n"
                 "  show interfaces [brief|<name>]  Interface status\r\n"
+                "  show interfaces counters        Interface packet/byte counters\r\n"
+                "  show interfaces counters errors Error and drop counters\r\n"
+                "  clear interface counters        Reset all interface counters\r\n"
                 "  show vlan [<id>]                VLAN table\r\n"
                 "  show lldp neighbors             LLDP neighbor table\r\n"
                 "  show ip interface               L3 interface summary\r\n"
@@ -1165,6 +1238,28 @@ class AosCXSession(asyncssh.SSHServerSession):
                 "\r\n"
             )
         return "\r\n  exit / end  Return to previous mode\r\n\r\n"
+
+
+# ── Interface counter helper ──────────────────────────────────────────────────
+
+def _iface_counters(name: str, iface: dict, reset_time: float) -> dict:
+    """Compute deterministic, time-growing counters for an interface."""
+    elapsed = time.time() - reset_time
+    if iface.get("link_state") != "up" or elapsed <= 0:
+        return dict(in_pkts=0, in_bytes=0, in_err=0, in_drop=0,
+                    out_pkts=0, out_bytes=0, out_err=0, out_drop=0)
+    rng      = random.Random(f"ctr-{name}")
+    pps      = rng.randint(900, 4500) if iface.get("neighbor") else rng.randint(3, 25)
+    avg_sz   = rng.randint(380, 920)
+    ratio    = rng.uniform(0.96, 1.04)   # asymmetry between in/out
+    in_pkts  = int(pps * elapsed)
+    out_pkts = int(pps * ratio * elapsed)
+    in_bytes  = in_pkts  * avg_sz
+    out_bytes = out_pkts * avg_sz
+    in_err    = in_pkts  // 9_000_000    # ~1 per 9M packets
+    in_drop   = in_pkts  // 4_000_000
+    return dict(in_pkts=in_pkts, in_bytes=in_bytes, in_err=in_err, in_drop=in_drop,
+                out_pkts=out_pkts, out_bytes=out_bytes, out_err=0, out_drop=0)
 
 
 # ── OSPF helpers ──────────────────────────────────────────────────────────────
