@@ -2,6 +2,8 @@
 
 A Kubernetes-based virtual network lab that runs multiple AOS-CX switch simulators as pods and wires their ports together via REST API — no physical hardware needed. Designed to work with [Argus Network Manager](https://github.com/xod442/scoob).
 
+**[Student Lab Guide →](labs/lab-guide.md)** — four hands-on labs covering CLI navigation, VLANs, static routing, and BGP.
+
 ---
 
 ## How it works
