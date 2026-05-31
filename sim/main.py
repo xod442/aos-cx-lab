@@ -48,6 +48,8 @@ def default_interfaces():
             "vlan_tag": {"1": "/rest/v10.04/system/vlans/1"},
             "ip4_address": None,
             "neighbor": None,  # set by topology controller when port is connected
+            "ospf_area": None,
+            "ospf_cost": None,
         }
     ifaces["mgmt"] = {
         "name": "mgmt",
@@ -85,6 +87,14 @@ UPTIME_START = time.time()
 
 # Static routes: {prefix: {"next_hop": str, "distance": int, "metric": int}}
 ROUTES: dict = {}
+
+# OSPF configuration
+OSPF_CONFIG: dict = {
+    "process_id": None,
+    "router_id": None,
+    "passive_interfaces": [],
+    "redistribute": [],   # ["connected", "static", "bgp"]
+}
 
 # BGP configuration
 BGP_CONFIG: dict = {

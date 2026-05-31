@@ -684,6 +684,269 @@ Browse the interactive API docs at: http://localhost:18881/docs
 
 ---
 
+## Lab 5 — OSPF Configuration
+
+**Objective:** Configure OSPF as an alternative to BGP for dynamic routing. Assign interfaces to OSPF areas, verify neighbor adjacencies, inspect the link-state database, and compare OSPF behavior with the BGP lab.
+
+**Time:** ~35 minutes
+
+**Switches used:** spine-1, spine-2, leaf-1, leaf-2
+
+**Prerequisite:** Lab 3 IP addresses must be configured on all uplinks. (BGP from Lab 4 can remain or be removed — they are independent.)
+
+---
+
+### Background
+
+OSPF (Open Shortest Path First) is a link-state routing protocol. Each router floods information about its own links to every other router in the area. Every router then independently runs the Dijkstra SPF algorithm to compute shortest paths.
+
+Key differences from BGP:
+- OSPF is an IGP (Interior Gateway Protocol) — used inside a single organization
+- Neighbors are discovered automatically via Hello packets on shared links
+- Convergence after a topology change is fast (seconds, not minutes)
+- OSPF uses a cost metric based on bandwidth; BGP uses AS-path and policy
+
+In this lab you will use OSPF area 0 (the backbone area). All OSPF routers must connect to area 0.
+
+### OSPF IP Address Plan
+
+Use the same addresses from Lab 3:
+
+| Link | spine-1 | leaf-1/leaf-2 |
+|------|---------|---------------|
+| spine-1 → leaf-1 | 10.0.1.1/30 | 10.0.1.2/30 |
+| spine-1 → leaf-2 | 10.0.2.1/30 | 10.0.2.2/30 |
+| spine-2 → leaf-1 | 10.0.3.1/30 | 10.0.3.2/30 |
+| spine-2 → leaf-2 | 10.0.4.1/30 | 10.0.4.2/30 |
+
+Router IDs:
+
+| Switch  | Router ID  |
+|---------|------------|
+| spine-1 | 10.255.0.1 |
+| spine-2 | 10.255.0.2 |
+| leaf-1  | 10.255.0.3 |
+| leaf-2  | 10.255.0.4 |
+
+### 5.1 Configure OSPF on spine-1
+
+Assign each uplink interface to area 0, then enable the OSPF process:
+
+```
+spine-1# configure terminal
+
+spine-1(config)# interface 1/1/1
+spine-1(config-if)# ip address 10.0.1.1/30
+spine-1(config-if)# ip ospf area 0
+spine-1(config-if)# exit
+
+spine-1(config)# interface 1/1/2
+spine-1(config-if)# ip address 10.0.2.1/30
+spine-1(config-if)# ip ospf area 0
+spine-1(config-if)# exit
+
+spine-1(config)# router ospf 1
+spine-1(config-router-ospf-1)# router-id 10.255.0.1
+spine-1(config-router-ospf-1)# passive-interface mgmt
+spine-1(config-router-ospf-1)# end
+```
+
+> `passive-interface mgmt` suppresses OSPF Hello packets on the management interface. It is good practice to always suppress OSPF on interfaces that face end hosts or management networks.
+
+### 5.2 Configure OSPF on spine-2
+
+```
+spine-2# configure terminal
+
+spine-2(config)# interface 1/1/1
+spine-2(config-if)# ip address 10.0.3.1/30
+spine-2(config-if)# ip ospf area 0
+spine-2(config-if)# exit
+
+spine-2(config)# interface 1/1/2
+spine-2(config-if)# ip address 10.0.4.1/30
+spine-2(config-if)# ip ospf area 0
+spine-2(config-if)# exit
+
+spine-2(config)# router ospf 1
+spine-2(config-router-ospf-1)# router-id 10.255.0.2
+spine-2(config-router-ospf-1)# passive-interface mgmt
+spine-2(config-router-ospf-1)# end
+```
+
+### 5.3 Configure OSPF on leaf-1
+
+```
+leaf-1# configure terminal
+
+leaf-1(config)# interface 1/1/49
+leaf-1(config-if)# ip address 10.0.1.2/30
+leaf-1(config-if)# ip ospf area 0
+leaf-1(config-if)# exit
+
+leaf-1(config)# interface 1/1/50
+leaf-1(config-if)# ip address 10.0.3.2/30
+leaf-1(config-if)# ip ospf area 0
+leaf-1(config-if)# exit
+
+leaf-1(config)# router ospf 1
+leaf-1(config-router-ospf-1)# router-id 10.255.0.3
+leaf-1(config-router-ospf-1)# passive-interface mgmt
+leaf-1(config-router-ospf-1)# end
+```
+
+### 5.4 Configure OSPF on leaf-2
+
+```
+leaf-2# configure terminal
+
+leaf-2(config)# interface 1/1/49
+leaf-2(config-if)# ip address 10.0.2.2/30
+leaf-2(config-if)# ip ospf area 0
+leaf-2(config-if)# exit
+
+leaf-2(config)# interface 1/1/50
+leaf-2(config-if)# ip address 10.0.4.2/30
+leaf-2(config-if)# ip ospf area 0
+leaf-2(config-if)# exit
+
+leaf-2(config)# router ospf 1
+leaf-2(config-router-ospf-1)# router-id 10.255.0.4
+leaf-2(config-router-ospf-1)# passive-interface mgmt
+leaf-2(config-router-ospf-1)# end
+```
+
+### 5.5 Verify the OSPF process
+
+Check that OSPF is running and has formed neighbors:
+
+```
+spine-1# show ip ospf
+```
+
+Expected output:
+
+```
+ Routing Process OSPF 1 with ID 10.255.0.1
+ Process uptime: 00:02:14
+ Number of areas: 1
+ Number of active interfaces: 2
+ Number of neighbors: 2
+
+ Area 0:
+   Number of interfaces: 2
+   SPF algorithm executed once
+```
+
+### 5.6 Verify OSPF neighbors
+
+```
+spine-1# show ip ospf neighbors
+```
+
+Expected output:
+
+```
+Neighbor ID      Pri   State          Dead Time    Address          Interface
+------------------------------------------------------------------------------
+<leaf-1-rid>     1     Full/DR        00:00:38     10.0.1.2         1/1/1
+<leaf-2-rid>     1     Full/DR        00:00:35     10.0.2.2         1/1/2
+```
+
+A state of `Full` means the neighbor relationship is complete and LSAs have been exchanged. This is the desired state.
+
+Check neighbors on a leaf switch — it should show both spines:
+
+```
+leaf-1# show ip ospf neighbors
+```
+
+### 5.7 Inspect the OSPF interface detail
+
+```
+spine-1# show ip ospf interface
+```
+
+This shows per-interface OSPF parameters: area assignment, cost, Hello/Dead timers, and DR/BDR election state. Point-to-point links do not run DR/BDR election, but the simulator shows DR for simplicity.
+
+### 5.8 Examine the link-state database
+
+```
+spine-1# show ip ospf database
+```
+
+The link-state database (LSDB) contains Router LSAs — one per OSPF router in the area. Each router floods its own LSA describing which links it has and their costs. Every router in the area has an identical copy of the LSDB.
+
+### 5.9 Check the routing table
+
+```
+spine-1# show ip route
+leaf-1# show ip route
+```
+
+OSPF-learned routes appear with the `O` prefix and administrative distance 110:
+
+```
+Codes: K - kernel, C - connected, S - static, O - OSPF, B - BGP
+
+K    0.0.0.0/0 [0/0]
+C    10.0.1.0/30 is directly connected, 1/1/1
+C    10.0.2.0/30 is directly connected, 1/1/2
+O    10.0.1.2/32 [110/100] via 10.0.1.2, 1/1/1
+O    10.0.2.2/32 [110/100] via 10.0.2.2, 1/1/2
+```
+
+### 5.10 Tune the OSPF cost
+
+OSPF uses cost to select the best path. Lower cost wins. The default cost is 100. Adjust it on an interface:
+
+```
+spine-1# configure terminal
+spine-1(config)# interface 1/1/1
+spine-1(config-if)# ip ospf cost 10
+spine-1(config-if)# end
+spine-1# show ip ospf interface
+```
+
+Verify the cost change appears in the interface output.
+
+### 5.11 Redistribute static routes into OSPF
+
+If you have static routes configured (from Lab 3), you can advertise them to other OSPF routers:
+
+```
+spine-1# configure terminal
+spine-1(config)# router ospf 1
+spine-1(config-router-ospf-1)# redistribute static
+spine-1(config-router-ospf-1)# end
+spine-1# show running-config
+```
+
+### 5.12 Save all configurations
+
+```
+spine-1# write memory
+spine-2# write memory
+leaf-1# write memory
+leaf-2# write memory
+```
+
+### Challenge
+
+> **OSPF vs BGP:** Both labs use a spine-leaf fabric with the same IP plan. What are the practical differences between running OSPF and eBGP in this design? Consider: convergence speed, configuration complexity, scalability to hundreds of switches, and policy control.
+
+> **The passive-interface command:** You configured `passive-interface mgmt` on every switch. What would happen if you forgot it on a switch that has a management network connected to other switches? Could rogue OSPF neighbors form?
+
+> **OSPF cost and path selection:** Set `ip ospf cost 1` on the 1/1/1 interface of spine-1 and `ip ospf cost 1000` on 1/1/2. How would this affect which path leaf-1 prefers to reach leaf-2?
+
+> **Multi-area OSPF:** This lab uses only area 0. Research why large networks use multiple areas. What is the role of an ABR (Area Border Router)?
+
+---
+
+**Lab 5 complete. You have configured OSPF across the spine-leaf fabric, verified neighbor adjacencies, and inspected the link-state database.**
+
+---
+
 ## Summary
 
 | Lab | Topic | Key Commands |
@@ -692,17 +955,21 @@ Browse the interactive API docs at: http://localhost:18881/docs
 | 2 | VLAN configuration | `vlan`, `name`, `vlan access`, `show vlan` |
 | 3 | Layer 3 interfaces and static routing | `ip address`, `ip route`, `show ip route`, `ping`, `traceroute` |
 | 4 | BGP configuration | `router bgp`, `neighbor`, `network`, `show bgp summary`, `show bgp neighbors` |
+| 5 | OSPF configuration | `router ospf`, `ip ospf area`, `ip ospf cost`, `show ip ospf neighbors`, `show ip ospf database` |
 
 ## Quick Reference
 
 ### CLI mode navigation
 
 ```
-switch# configure terminal     → enters CONFIG mode
-switch(config)# interface X    → enters INTERFACE mode
-switch(config-if)# exit        → back to CONFIG
-switch(config)# end            → back to EXEC
-switch# exit                   → disconnects
+switch# configure terminal           → enters CONFIG mode
+switch(config)# interface X          → enters INTERFACE mode
+switch(config-if)# exit              → back to CONFIG
+switch(config)# router ospf 1        → enters OSPF config mode
+switch(config-router-ospf-1)# end    → back to EXEC
+switch(config)# router bgp 65001     → enters BGP config mode
+switch(config-router)# end           → back to EXEC
+switch# exit                         → disconnects
 ```
 
 ### Show commands
@@ -715,7 +982,11 @@ show interfaces <name>         Single interface detail
 show vlan                      VLAN table
 show lldp neighbors            Physical neighbor table
 show ip interface              L3 interface summary
-show ip route                  Routing table
+show ip route                  Routing table (C/S/O/B codes)
+show ip ospf                   OSPF process summary
+show ip ospf neighbors         OSPF neighbor adjacency table
+show ip ospf interface         Per-interface OSPF parameters
+show ip ospf database          OSPF link-state database
 show bgp summary               BGP peer status
 show bgp neighbors             BGP session detail
 show running-config            Current configuration

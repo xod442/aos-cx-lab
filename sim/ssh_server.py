@@ -29,7 +29,7 @@ class AosCXSession(asyncssh.SSHServerSession):
         self._chan      = None
         self._buf       = ""
         self._mode      = "exec"
-        # exec | config | config-vlan | config-if | config-bgp
+        # exec | config | config-vlan | config-if | config-bgp | config-ospf
         self._context   = None
         self._last_char = None
 
@@ -104,6 +104,8 @@ class AosCXSession(asyncssh.SSHServerSession):
             return f"{name}(config-if)# "
         if self._mode == "config-bgp":
             return f"{name}(config-router)# "
+        if self._mode == "config-ospf":
+            return f"{name}(config-router-ospf-{self._context})# "
         return f"{name}# "
 
     # ── Command dispatch ──────────────────────────────────────────────────────
@@ -120,7 +122,7 @@ class AosCXSession(asyncssh.SSHServerSession):
                 self._chan.write("\r\nGoodbye\r\n")
                 self._chan.close()
                 return ""
-            if self._mode in ("config-vlan", "config-if", "config-bgp"):
+            if self._mode in ("config-vlan", "config-if", "config-bgp", "config-ospf"):
                 self._mode    = "config"
                 self._context = None
             else:
@@ -145,6 +147,8 @@ class AosCXSession(asyncssh.SSHServerSession):
             return self._if_cfg(tokens)
         if self._mode == "config-bgp":
             return self._bgp_cfg(tokens)
+        if self._mode == "config-ospf":
+            return self._ospf_cfg(tokens)
 
         return f"% Unknown command: {cmd}\r\n"
 
@@ -226,7 +230,7 @@ class AosCXSession(asyncssh.SSHServerSession):
 
         if sub in ("running-config", "running"):
             return self._fmt_running(m.SYSTEM_INFO, m.INTERFACES, m.VLANS,
-                                     m.ROUTES, m.BGP_CONFIG)
+                                     m.ROUTES, m.BGP_CONFIG, m.OSPF_CONFIG)
 
         if sub == "ip":
             if len(tokens) < 2:
@@ -235,7 +239,16 @@ class AosCXSession(asyncssh.SSHServerSession):
             if sub2 == "interface":
                 return self._fmt_ip_iface(m.INTERFACES)
             if sub2 == "route":
-                return self._fmt_routes(m.ROUTES, m.INTERFACES, m.BGP_CONFIG)
+                return self._fmt_routes(m.ROUTES, m.INTERFACES, m.BGP_CONFIG, m.OSPF_CONFIG)
+            if sub2 == "ospf":
+                sub3 = tokens[2].lower() if len(tokens) > 2 else ""
+                if sub3 == "neighbors":
+                    return self._fmt_ospf_neighbors(m.OSPF_CONFIG, m.INTERFACES)
+                if sub3 in ("interface", "interfaces"):
+                    return self._fmt_ospf_iface(m.OSPF_CONFIG, m.INTERFACES)
+                if sub3 == "database":
+                    return self._fmt_ospf_db(m.OSPF_CONFIG, m.INTERFACES, m.SYSTEM_INFO)
+                return self._fmt_ospf(m.OSPF_CONFIG, m.INTERFACES, m.SYSTEM_INFO)
             return f"% Unknown show ip command: {sub2}\r\n"
 
         if sub == "bgp":
@@ -336,6 +349,19 @@ class AosCXSession(asyncssh.SSHServerSession):
             m.ROUTES[prefix] = {"next_hop": next_hop, "distance": distance, "metric": 0}
             return ""
 
+        if verb == "router" and len(tokens) >= 3 and tokens[1].lower() == "ospf":
+            try:
+                pid = int(tokens[2])
+            except ValueError:
+                return "% Invalid OSPF process ID\r\n"
+            if m.OSPF_CONFIG["process_id"] is None:
+                m.OSPF_CONFIG["process_id"] = pid
+            elif m.OSPF_CONFIG["process_id"] != pid:
+                return f"% OSPF process {m.OSPF_CONFIG['process_id']} already configured\r\n"
+            self._mode    = "config-ospf"
+            self._context = pid
+            return ""
+
         if verb == "router" and len(tokens) >= 3 and tokens[1].lower() == "bgp":
             try:
                 asn = int(tokens[2])
@@ -367,6 +393,14 @@ class AosCXSession(asyncssh.SSHServerSession):
             if sub == "ip" and len(tokens) >= 4 and tokens[2].lower() == "route":
                 prefix = tokens[3]
                 m.ROUTES.pop(prefix, None)
+                return ""
+
+            if sub == "router" and len(tokens) >= 3 and tokens[2].lower() == "ospf":
+                m.OSPF_CONFIG.update({"process_id": None, "router_id": None,
+                                      "passive_interfaces": [], "redistribute": []})
+                for iface in m.INTERFACES.values():
+                    iface["ospf_area"] = None
+                    iface["ospf_cost"] = None
                 return ""
 
             if sub == "router" and len(tokens) >= 3 and tokens[2].lower() == "bgp":
@@ -421,6 +455,14 @@ class AosCXSession(asyncssh.SSHServerSession):
                 iface["ip4_address"] = None
                 iface["vlan_mode"]   = "access"
                 return ""
+            if sub == "ip" and len(tokens) >= 4 and tokens[2].lower() == "ospf":
+                subsub = tokens[3].lower()
+                if subsub == "area":
+                    iface["ospf_area"] = None
+                    return ""
+                if subsub == "cost":
+                    iface["ospf_cost"] = None
+                    return ""
             if sub == "description":
                 iface["description"] = ""
                 return ""
@@ -435,6 +477,19 @@ class AosCXSession(asyncssh.SSHServerSession):
             iface["vlan_mode"]   = "routed"
             iface["vlan_tag"]    = None
             return ""
+
+        if verb == "ip" and len(tokens) >= 4 and tokens[1].lower() == "ospf":
+            sub = tokens[2].lower()
+            if sub == "area":
+                iface["ospf_area"] = tokens[3]
+                return ""
+            if sub == "cost":
+                try:
+                    iface["ospf_cost"] = int(tokens[3])
+                except ValueError:
+                    return "% Invalid OSPF cost\r\n"
+                return ""
+            return f"% Unknown ip ospf command: {sub}\r\n"
 
         if verb == "vlan" and len(tokens) >= 3 and tokens[1].lower() == "access":
             vid = tokens[2]
@@ -462,6 +517,57 @@ class AosCXSession(asyncssh.SSHServerSession):
             return ""
 
         return f"% Unknown interface config command: {tokens[0]}\r\n"
+
+    # ── OSPF config mode ──────────────────────────────────────────────────────
+
+    def _ospf_cfg(self, tokens):
+        import main as m
+        verb = tokens[0].lower()
+
+        if verb == "router-id":
+            if len(tokens) < 2:
+                return "% Usage: router-id <ip>\r\n"
+            m.OSPF_CONFIG["router_id"] = tokens[1]
+            return ""
+
+        if verb == "passive-interface":
+            if len(tokens) < 2:
+                return "% Usage: passive-interface <interface>\r\n"
+            name = " ".join(tokens[1:])
+            if name not in m.OSPF_CONFIG["passive_interfaces"]:
+                m.OSPF_CONFIG["passive_interfaces"].append(name)
+            return ""
+
+        if verb == "redistribute":
+            if len(tokens) < 2:
+                return "% Usage: redistribute connected|static|bgp\r\n"
+            src = tokens[1].lower()
+            if src not in m.OSPF_CONFIG["redistribute"]:
+                m.OSPF_CONFIG["redistribute"].append(src)
+            return ""
+
+        if verb == "no":
+            if len(tokens) < 2:
+                return "% Incomplete command\r\n"
+            sub = tokens[1].lower()
+            if sub == "passive-interface" and len(tokens) >= 3:
+                name = " ".join(tokens[2:])
+                try:
+                    m.OSPF_CONFIG["passive_interfaces"].remove(name)
+                except ValueError:
+                    pass
+                return ""
+            if sub == "redistribute" and len(tokens) >= 3:
+                try:
+                    m.OSPF_CONFIG["redistribute"].remove(tokens[2].lower())
+                except ValueError:
+                    pass
+                return ""
+            if sub == "router-id":
+                m.OSPF_CONFIG["router_id"] = None
+                return ""
+
+        return f"% Unknown OSPF config command: {tokens[0]}\r\n"
 
     # ── BGP config mode ───────────────────────────────────────────────────────
 
@@ -576,6 +682,17 @@ class AosCXSession(asyncssh.SSHServerSession):
                 n = iface["neighbor"]
                 entries.append(f"{ts(offset)}  {host}  ops-lldpd: Neighbor detected on {name}: {n['switch']} port {n['port']}")
                 offset += 2
+        if m.OSPF_CONFIG["process_id"]:
+            entries.append(f"{ts(offset)}  {host}  ops-ospfd: OSPF process {m.OSPF_CONFIG['process_id']} started")
+            offset += 1
+            for name, iface in sorted(interfaces.items(), key=lambda x: _sort_iface(x[0])):
+                if (iface.get("ospf_area") is not None
+                        and iface.get("link_state") == "up"
+                        and iface.get("neighbor")):
+                    nb_sw = iface["neighbor"]["switch"]
+                    rid   = _ospf_nbr_rid(nb_sw)
+                    entries.append(f"{ts(offset)}  {host}  ops-ospfd: OSPF neighbor {rid} on {name} state -> Full")
+                    offset += 2
         if m.BGP_CONFIG["asn"]:
             entries.append(f"{ts(offset)}  {host}  ops-bgpd: BGP process started, AS {m.BGP_CONFIG['asn']}")
             offset += 1
@@ -689,10 +806,10 @@ class AosCXSession(asyncssh.SSHServerSession):
         rows.append("")
         return "\r\n".join(rows) + "\r\n"
 
-    def _fmt_routes(self, routes, interfaces, bgp_config):
+    def _fmt_routes(self, routes, interfaces, bgp_config, ospf_config=None):
         rows = [
             "\r\n",
-            "Codes: K - kernel, C - connected, S - static, B - BGP",
+            "Codes: K - kernel, C - connected, S - static, O - OSPF, B - BGP",
             "",
         ]
         # Kernel default
@@ -709,16 +826,136 @@ class AosCXSession(asyncssh.SSHServerSession):
         # Static routes
         for prefix, r in sorted(routes.items()):
             rows.append(f"S    {prefix} via {r['next_hop']} [{r['distance']}/0]")
+        # OSPF-learned routes — one per active neighbor interface
+        if ospf_config and ospf_config.get("process_id"):
+            for name, iface in sorted(interfaces.items(), key=lambda x: _sort_iface(x[0])):
+                if (iface.get("ospf_area") is not None
+                        and iface.get("link_state") == "up"
+                        and iface.get("neighbor")
+                        and iface.get("ip4_address")):
+                    peer_ip = _ospf_peer_ip(iface["ip4_address"])
+                    cost    = iface.get("ospf_cost") or 100
+                    rows.append(f"O    {peer_ip}/32 [110/{cost}] via {peer_ip}, {name}")
         # BGP originated networks
         if bgp_config.get("asn"):
             for prefix in bgp_config.get("networks", []):
                 rows.append(f"B    {prefix} is locally originated [200/0]")
             for ip, nb in bgp_config.get("neighbors", {}).items():
-                # Simulate one received route per neighbor
                 rows.append(f"B    (from {ip} AS{nb['remote_as']}) [20/0]")
         if len(rows) == 3:
             rows.append("  No routes found")
         rows.append("")
+        return "\r\n".join(rows) + "\r\n"
+
+    def _fmt_ospf(self, ospf_config, interfaces, info):
+        if not ospf_config.get("process_id"):
+            return "\r\n% OSPF is not configured\r\n\r\n"
+        import main as m
+        pid    = ospf_config["process_id"]
+        rid    = ospf_config.get("router_id") or "0.0.0.0"
+        areas  = set()
+        nbr_count = 0
+        for iface in interfaces.values():
+            if iface.get("ospf_area") is not None:
+                areas.add(str(iface["ospf_area"]))
+                if iface.get("link_state") == "up" and iface.get("neighbor"):
+                    nbr_count += 1
+        elapsed = int(time.time() - m.UPTIME_START)
+        h, mn, s = elapsed // 3600, (elapsed % 3600) // 60, elapsed % 60
+        uptime  = f"{h:02d}:{mn:02d}:{s:02d}"
+        rows = [
+            "\r\n",
+            f" Routing Process OSPF {pid} with ID {rid}",
+            f" Process uptime: {uptime}",
+            f" Number of areas: {len(areas)}",
+            f" Number of active interfaces: {nbr_count}",
+            f" Number of neighbors: {nbr_count}",
+            "",
+        ]
+        for area in sorted(areas):
+            rows += [
+                f" Area {area}:",
+                f"   Number of interfaces: {sum(1 for i in interfaces.values() if str(i.get('ospf_area','')) == area)}",
+                f"   SPF algorithm executed once",
+            ]
+        rows.append("")
+        return "\r\n".join(rows) + "\r\n"
+
+    def _fmt_ospf_neighbors(self, ospf_config, interfaces):
+        if not ospf_config.get("process_id"):
+            return "\r\n% OSPF is not configured\r\n\r\n"
+        hdr  = f"{'Neighbor ID':<16} {'Pri':<5} {'State':<14} {'Dead Time':<12} {'Address':<16} Interface"
+        rows = ["\r\n", hdr, "-" * 78]
+        found = False
+        for name, iface in sorted(interfaces.items(), key=lambda x: _sort_iface(x[0])):
+            if (iface.get("ospf_area") is not None
+                    and iface.get("link_state") == "up"
+                    and iface.get("neighbor")
+                    and iface.get("ip4_address")):
+                nb_sw   = iface["neighbor"]["switch"]
+                peer_ip = _ospf_peer_ip(iface["ip4_address"])
+                rid     = _ospf_nbr_rid(nb_sw)
+                dead    = f"00:00:{random.randint(30,39)}"
+                rows.append(f"{rid:<16} {1:<5} {'Full/DR':<14} {dead:<12} {peer_ip:<16} {name}")
+                found = True
+        if not found:
+            rows.append("  No OSPF neighbors")
+        rows.append("")
+        return "\r\n".join(rows) + "\r\n"
+
+    def _fmt_ospf_iface(self, ospf_config, interfaces):
+        if not ospf_config.get("process_id"):
+            return "\r\n% OSPF is not configured\r\n\r\n"
+        rows = ["\r\n"]
+        found = False
+        for name, iface in sorted(interfaces.items(), key=lambda x: _sort_iface(x[0])):
+            area = iface.get("ospf_area")
+            if area is None:
+                continue
+            found = True
+            ip    = iface.get("ip4_address") or "unnumbered"
+            cost  = iface.get("ospf_cost") or 100
+            state = "DR" if iface.get("link_state") == "up" else "DOWN"
+            passive = name in ospf_config.get("passive_interfaces", [])
+            rows += [
+                f"{name} is {iface.get('link_state','down')}, line protocol is {iface.get('link_state','down')}",
+                f"  Internet Address {ip}, Area {area}",
+                f"  OSPF process ID {ospf_config['process_id']}, Router ID {ospf_config.get('router_id') or '0.0.0.0'}",
+                f"  Network Type POINT_TO_POINT, Cost: {cost}",
+                f"  Transmit Delay is 1 sec, State {state}{'  (passive)' if passive else ''}",
+                f"  Hello interval 10 sec, Dead interval 40 sec",
+                "",
+            ]
+        if not found:
+            rows.append("  No OSPF interfaces configured")
+            rows.append("")
+        return "\r\n".join(rows) + "\r\n"
+
+    def _fmt_ospf_db(self, ospf_config, interfaces, info):
+        if not ospf_config.get("process_id"):
+            return "\r\n% OSPF is not configured\r\n\r\n"
+        rid = ospf_config.get("router_id") or "0.0.0.0"
+        areas = set()
+        for iface in interfaces.values():
+            if iface.get("ospf_area") is not None:
+                areas.add(str(iface["ospf_area"]))
+        rows = ["\r\n", f"        OSPF Router with ID ({rid}) (Process {ospf_config['process_id']})", ""]
+        for area in sorted(areas):
+            rows += [
+                f"                Router Link States (Area {area})",
+                "",
+                f"{'Link ID':<18} {'ADV Router':<18} {'Age':<8} {'Seq#':<14} Checksum  Link count",
+            ]
+            rows.append(f"{rid:<18} {rid:<18} {random.randint(30,300):<8} {'0x80000003':<14} {'0x00ABCD':<10} 2")
+            for name, iface in sorted(interfaces.items(), key=lambda x: _sort_iface(x[0])):
+                if (str(iface.get("ospf_area","")) == area
+                        and iface.get("link_state") == "up"
+                        and iface.get("neighbor")):
+                    nb_sw  = iface["neighbor"]["switch"]
+                    nb_rid = _ospf_nbr_rid(nb_sw)
+                    age    = random.randint(30, 300)
+                    rows.append(f"{nb_rid:<18} {nb_rid:<18} {age:<8} {'0x80000002':<14} {'0x00CDEF':<10} 2")
+            rows.append("")
         return "\r\n".join(rows) + "\r\n"
 
     def _fmt_bgp_summary(self, bgp_config):
@@ -777,7 +1014,7 @@ class AosCXSession(asyncssh.SSHServerSession):
         rows.append("")
         return "\r\n".join(rows) + "\r\n"
 
-    def _fmt_running(self, info, interfaces, vlans, routes, bgp_config):
+    def _fmt_running(self, info, interfaces, vlans, routes, bgp_config, ospf_config=None):
         rows = ["\r\nCurrent configuration:", "!", f"hostname {info['hostname']}", "!"]
 
         for vid, v in sorted(vlans.items()):
@@ -798,6 +1035,10 @@ class AosCXSession(asyncssh.SSHServerSession):
                 tag = next(iter(iface.get("vlan_tag") or {}), None)
                 if tag and tag != "1":
                     rows.append(f"    vlan access {tag}")
+            if iface.get("ospf_area") is not None:
+                rows.append(f"    ip ospf area {iface['ospf_area']}")
+            if iface.get("ospf_cost") is not None:
+                rows.append(f"    ip ospf cost {iface['ospf_cost']}")
             if iface.get("mtu") and iface["mtu"] != 9198:
                 rows.append(f"    mtu {iface['mtu']}")
         rows.append("!")
@@ -806,6 +1047,16 @@ class AosCXSession(asyncssh.SSHServerSession):
             rows.append(f"ip route {prefix} {r['next_hop']}" +
                         (f" {r['distance']}" if r["distance"] != 1 else ""))
         if routes:
+            rows.append("!")
+
+        if ospf_config and ospf_config.get("process_id"):
+            rows.append(f"router ospf {ospf_config['process_id']}")
+            if ospf_config.get("router_id"):
+                rows.append(f"    router-id {ospf_config['router_id']}")
+            for iface_name in ospf_config.get("passive_interfaces", []):
+                rows.append(f"    passive-interface {iface_name}")
+            for src in ospf_config.get("redistribute", []):
+                rows.append(f"    redistribute {src}")
             rows.append("!")
 
         if bgp_config.get("asn"):
@@ -833,6 +1084,10 @@ class AosCXSession(asyncssh.SSHServerSession):
                 "  show lldp neighbors             LLDP neighbor table\r\n"
                 "  show ip interface               L3 interface summary\r\n"
                 "  show ip route                   Routing table\r\n"
+                "  show ip ospf                    OSPF process summary\r\n"
+                "  show ip ospf neighbors          OSPF neighbor table\r\n"
+                "  show ip ospf interface          OSPF interface detail\r\n"
+                "  show ip ospf database           OSPF link-state database\r\n"
                 "  show bgp summary                BGP peer summary\r\n"
                 "  show bgp neighbors [<ip>]       BGP neighbor detail\r\n"
                 "  show running-config             Running configuration\r\n"
@@ -853,6 +1108,8 @@ class AosCXSession(asyncssh.SSHServerSession):
                 "  interface <name>                Enter interface config\r\n"
                 "  ip route <prefix> <next-hop>    Add static route\r\n"
                 "  no ip route <prefix>            Remove static route\r\n"
+                "  router ospf <process-id>        Enter OSPF config\r\n"
+                "  no router ospf                  Remove OSPF config\r\n"
                 "  router bgp <asn>                Enter BGP config\r\n"
                 "  no router bgp <asn>             Remove BGP config\r\n"
                 "  exit / end                      Return to exec mode\r\n"
@@ -877,6 +1134,22 @@ class AosCXSession(asyncssh.SSHServerSession):
                 "  vlan access <id>                Set access VLAN\r\n"
                 "  mtu <bytes>                     Set MTU\r\n"
                 "  routing / no routing            Enable/disable L3 mode\r\n"
+                "  ip ospf area <area>             Assign interface to OSPF area\r\n"
+                "  ip ospf cost <cost>             Set OSPF interface cost\r\n"
+                "  no ip ospf area                 Remove OSPF area assignment\r\n"
+                "  exit / end                      Return to config mode\r\n"
+                "\r\n"
+            )
+        if self._mode == "config-ospf":
+            return (
+                "\r\n"
+                "  router-id <ip>                  Set OSPF router ID\r\n"
+                "  passive-interface <name>        Suppress hellos on interface\r\n"
+                "  no passive-interface <name>     Re-enable hellos\r\n"
+                "  redistribute connected          Redistribute connected routes\r\n"
+                "  redistribute static             Redistribute static routes\r\n"
+                "  redistribute bgp                Redistribute BGP routes\r\n"
+                "  no redistribute <type>          Remove redistribution\r\n"
                 "  exit / end                      Return to config mode\r\n"
                 "\r\n"
             )
@@ -892,6 +1165,26 @@ class AosCXSession(asyncssh.SSHServerSession):
                 "\r\n"
             )
         return "\r\n  exit / end  Return to previous mode\r\n\r\n"
+
+
+# ── OSPF helpers ──────────────────────────────────────────────────────────────
+
+def _ospf_peer_ip(our_ip: str) -> str:
+    """Return the other host address on a /30 point-to-point link."""
+    try:
+        iface = ipaddress.ip_interface(our_ip)
+        hosts = list(iface.network.hosts())
+        if len(hosts) >= 2:
+            return str(hosts[1]) if iface.ip == hosts[0] else str(hosts[0])
+    except Exception:
+        pass
+    return "unknown"
+
+def _ospf_nbr_rid(switch_name: str) -> str:
+    """Derive a stable fake router-id from a switch name."""
+    import hashlib
+    h = int(hashlib.md5(switch_name.encode()).hexdigest()[:8], 16)
+    return f"{(h >> 24) & 0x7f}.{(h >> 16) & 0xff}.{(h >> 8) & 0xff}.{h & 0xff}"
 
 
 # ── Auth ───────────────────────────────────────────────────────────────────────
