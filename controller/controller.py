@@ -81,8 +81,25 @@ def deploy_switch(apps: client.AppsV1Api, core: client.CoreV1Api, switch: dict):
                                 initial_delay_seconds=3,
                                 period_seconds=3,
                             ),
+                            volume_mounts=[
+                                client.V1VolumeMount(
+                                    name="ssh-host-key",
+                                    mount_path="/etc/ssh/ssh_host_rsa_key",
+                                    sub_path="ssh_host_rsa_key",
+                                    read_only=True,
+                                )
+                            ],
                         )
-                    ]
+                    ],
+                    volumes=[
+                        client.V1Volume(
+                            name="ssh-host-key",
+                            secret=client.V1SecretVolumeSource(
+                                secret_name="ssh-host-key",
+                                default_mode=0o400,
+                            ),
+                        )
+                    ],
                 ),
             ),
         ),

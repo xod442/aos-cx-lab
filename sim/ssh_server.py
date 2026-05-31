@@ -496,8 +496,14 @@ def _sort_iface(name: str):
 
 # ── Server startup ─────────────────────────────────────────────────────────────
 
+_HOST_KEY_PATH = "/etc/ssh/ssh_host_rsa_key"
+
 async def start(port: int = 2222):
-    key = asyncssh.generate_private_key("ssh-rsa")
+    import os
+    if os.path.exists(_HOST_KEY_PATH):
+        key = asyncssh.read_private_key(_HOST_KEY_PATH)
+    else:
+        key = asyncssh.generate_private_key("ssh-rsa")
     await asyncssh.create_server(
         AosCXSSHServer,
         "",

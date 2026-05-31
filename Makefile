@@ -25,6 +25,7 @@ apply:
 	kubectl apply -f k8s/namespace.yaml
 	kubectl apply -f k8s/controller-rbac.yaml
 	kubectl apply -f k8s/topology-configmap.yaml
+	kubectl apply -f k8s/ssh-host-key-secret.yaml
 
 # Run the controller job (delete old one first if it exists)
 run:
