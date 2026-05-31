@@ -102,11 +102,20 @@ ssh admin@localhost -p 22881
 
 ```
 show version
+show system
 show interfaces [brief | <name>]
 show vlan [<id>]
 show lldp neighbors
 show running-config
+show log
 show ip interface
+show ip route
+show bgp summary
+show bgp neighbors [<ip>]
+ping <host>
+traceroute <host>
+write memory
+copy running-config startup-config
 configure terminal
 exit
 ```
@@ -117,6 +126,10 @@ exit
 hostname <name>
 vlan <id>
 interface <name>
+ip route <prefix/len> <next-hop>
+no ip route <prefix/len> <next-hop>
+router bgp <asn>
+no router bgp
 end
 exit
 ```
@@ -136,10 +149,61 @@ shutdown
 no shutdown
 mtu <bytes>
 vlan access <id>
+ip address <addr>/<prefix-len>
+no ip address
+routing
+no routing
+exit
+```
+
+**BGP config mode** (`switch(config-router)#`)
+
+```
+bgp router-id <ip>
+neighbor <ip> remote-as <asn>
+no neighbor <ip>
+network <prefix/len>
+no network <prefix/len>
+end
 exit
 ```
 
 Type `?` at any prompt for context-sensitive help.
+
+### Routing and BGP walkthrough
+
+Configure an IP address, static route, and BGP session on `spine-1`:
+
+```
+spine-1# configure terminal
+spine-1(config)# interface 1/1/1
+spine-1(config-if)# ip address 10.0.1.1/30
+spine-1(config-if)# exit
+
+spine-1(config)# ip route 0.0.0.0/0 10.0.1.2
+
+spine-1(config)# router bgp 65001
+spine-1(config-router)# bgp router-id 10.0.1.1
+spine-1(config-router)# neighbor 10.0.1.2 remote-as 65002
+spine-1(config-router)# network 10.0.1.0/30
+spine-1(config-router)# end
+
+spine-1# show ip route
+
+Codes: K - kernel, C - connected, S - static, B - BGP
+
+K    0.0.0.0/0 [0/0]
+C    10.0.1.0/30 is directly connected, 1/1/1
+S    0.0.0.0/0 via 10.0.1.2 [1/0]
+
+spine-1# show bgp summary
+
+BGP router identifier 10.0.1.1, local AS number 65001
+
+Neighbor         AS         MsgRcvd    MsgSent    Up/Down      State/PfxRcd
+------------------------------------------------------------------------
+10.0.1.2         65002      151        151        00:02:34     Established (4)
+```
 
 ### LLDP neighbors
 
