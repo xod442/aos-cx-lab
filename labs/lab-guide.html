@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AOS-CX Virtual Lab Guide</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3350;
+    --accent: #4f9cf9;
+    --accent2: #7c5cbf;
+    --green: #3ecf8e;
+    --yellow: #f5a623;
+    --red: #ef4444;
+    --text: #e2e8f0;
+    --text2: #94a3b8;
+    --code-bg: #0d1117;
+    --code-text: #c9d1d9;
+    --nav-width: 260px;
+    --header-h: 56px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* ── Header ── */
+  header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: var(--header-h);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    z-index: 100;
+    gap: 16px;
+  }
+  header .logo {
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--accent);
+    letter-spacing: -0.3px;
+    white-space: nowrap;
+  }
+  header .tagline {
+    color: var(--text2);
+    font-size: 13px;
+  }
+  header .badge {
+    margin-left: auto;
+    background: var(--accent2);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* ── Layout ── */
+  .layout {
+    display: flex;
+    padding-top: var(--header-h);
+    min-height: 100vh;
+  }
+
+  /* ── Sidebar ── */
+  nav {
+    position: fixed;
+    top: var(--header-h);
+    left: 0;
+    width: var(--nav-width);
+    height: calc(100vh - var(--header-h));
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 20px 0 40px;
+  }
+
+  nav .nav-section {
+    padding: 6px 20px 4px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text2);
+    margin-top: 12px;
+  }
+
+  nav a {
+    display: block;
+    padding: 7px 20px;
+    color: var(--text2);
+    text-decoration: none;
+    font-size: 13.5px;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  nav a:hover {
+    color: var(--text);
+    background: var(--surface2);
+    border-left-color: var(--accent);
+  }
+  nav a.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: var(--surface2);
+    font-weight: 500;
+  }
+  nav a.lab-link {
+    font-weight: 600;
+    color: var(--text);
+  }
+  nav a.lab-link:hover { color: var(--accent); }
+
+  /* ── Main content ── */
+  main {
+    margin-left: var(--nav-width);
+    padding: 48px 56px 80px;
+    max-width: 900px;
+    width: 100%;
+  }
+
+  /* ── Typography ── */
+  h1 {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+  }
+  h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 52px 0 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+  h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 28px 0 10px;
+    scroll-margin-top: calc(var(--header-h) + 16px);
+  }
+  p { margin-bottom: 14px; }
+  strong { color: var(--text); font-weight: 600; }
+
+  /* ── Lab header card ── */
+  .lab-header {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+  }
+  .lab-header h2 {
+    font-size: 20px;
+    border: none;
+    margin: 0 0 10px;
+    padding: 0;
+  }
+  .lab-meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .lab-meta span {
+    font-size: 13px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .lab-meta .pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 8px;
+    font-size: 12px;
+    color: var(--accent);
+    font-family: monospace;
+  }
+
+  /* ── Code blocks ── */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    overflow-x: auto;
+    margin: 14px 0 20px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  pre code {
+    color: var(--code-text);
+    font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", Menlo, monospace;
+    background: none;
+    padding: 0;
+    border: none;
+  }
+  code {
+    font-family: "JetBrains Mono", "Fira Code", "Cascadia Code", Menlo, monospace;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 13px;
+    color: var(--accent);
+  }
+
+  /* Syntax highlighting */
+  .c-comment  { color: #6a737d; font-style: italic; }
+  .c-prompt   { color: var(--green); font-weight: 600; }
+  .c-cmd      { color: #79b8ff; }
+  .c-keyword  { color: #f97583; }
+  .c-string   { color: #9ecbff; }
+  .c-number   { color: var(--yellow); }
+  .c-bash     { color: #b392f0; }
+
+  /* ── Tables ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 24px;
+    font-size: 13.5px;
+  }
+  th {
+    background: var(--surface2);
+    color: var(--text2);
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 2px solid var(--border);
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+  td code { font-size: 12px; }
+
+  /* ── Switch access table ── */
+  .access-table td:first-child { font-weight: 600; color: var(--accent); }
+
+  /* ── Callouts ── */
+  .tip, .note, .challenge, .warning {
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 18px 0;
+    font-size: 14px;
+    border-left: 3px solid;
+  }
+  .tip {
+    background: rgba(79,156,249,0.08);
+    border-color: var(--accent);
+    color: var(--text);
+  }
+  .note {
+    background: rgba(62,207,142,0.08);
+    border-color: var(--green);
+  }
+  .challenge {
+    background: rgba(124,92,191,0.10);
+    border-color: var(--accent2);
+  }
+  .warning {
+    background: rgba(239,68,68,0.08);
+    border-color: var(--red);
+  }
+  .callout-label {
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: block;
+  }
+  .tip .callout-label    { color: var(--accent); }
+  .note .callout-label   { color: var(--green); }
+  .challenge .callout-label { color: var(--accent2); }
+  .warning .callout-label { color: var(--red); }
+
+  /* ── Topology diagram ── */
+  .topology {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px 32px;
+    margin: 16px 0 24px;
+    text-align: center;
+    font-family: monospace;
+    font-size: 14px;
+    color: var(--code-text);
+    line-height: 1.8;
+  }
+
+  /* ── Lab completion banner ── */
+  .lab-complete {
+    background: linear-gradient(135deg, rgba(62,207,142,0.12), rgba(79,156,249,0.08));
+    border: 1px solid rgba(62,207,142,0.3);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 32px 0 0;
+    font-weight: 600;
+    color: var(--green);
+    font-size: 14px;
+  }
+  .lab-complete::before { content: "✓  "; }
+
+  /* ── Summary table ── */
+  .summary-table th { text-transform: none; font-size: 13px; }
+
+  /* ── Divider ── */
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 40px 0;
+  }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media (max-width: 768px) {
+    nav { display: none; }
+    main { margin-left: 0; padding: 24px 20px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">AOS-CX Virtual Lab</div>
+  <div class="tagline">2-Spine / 2-Leaf Fabric on Docker</div>
+  <div class="badge">Student Guide</div>
+</header>
+
+<div class="layout">
+
+<!-- ── Sidebar Navigation ── -->
+<nav id="sidebar">
+  <div class="nav-section">Overview</div>
+  <a href="#overview" class="lab-link">Introduction</a>
+  <a href="#topology">Topology</a>
+  <a href="#access">Switch Access</a>
+
+  <div class="nav-section">Labs</div>
+  <a href="#lab1" class="lab-link">Lab 1 — CLI Navigation</a>
+  <a href="#lab1-1">1.1 Connect to spine-1</a>
+  <a href="#lab1-2">1.2 CLI modes</a>
+  <a href="#lab1-3">1.3 Version &amp; system</a>
+  <a href="#lab1-4">1.4 Interfaces</a>
+  <a href="#lab1-5">1.5 LLDP neighbors</a>
+  <a href="#lab1-6">1.6 VLANs</a>
+  <a href="#lab1-7">1.7 Running config</a>
+  <a href="#lab1-8">1.8 Interface counters</a>
+
+  <a href="#lab2" class="lab-link">Lab 2 — VLANs</a>
+  <a href="#lab2-1">2.1 Create VLANs</a>
+  <a href="#lab2-2">2.2 Access ports</a>
+  <a href="#lab2-3">2.3 Verify</a>
+  <a href="#lab2-4">2.4 Repeat on leaf-2</a>
+  <a href="#lab2-5">2.5 Save config</a>
+
+  <a href="#lab3" class="lab-link">Lab 3 — Static Routing</a>
+  <a href="#lab3-1">3.1 spine-1</a>
+  <a href="#lab3-2">3.2 spine-2</a>
+  <a href="#lab3-3">3.3 leaf-1</a>
+  <a href="#lab3-4">3.4 leaf-2</a>
+  <a href="#lab3-5">3.5 Verify routing</a>
+  <a href="#lab3-6">3.6 Ping &amp; traceroute</a>
+  <a href="#lab3-7">3.7 Shutdown simulation</a>
+  <a href="#lab3-8">3.8 Static on spines</a>
+
+  <a href="#lab4" class="lab-link">Lab 4 — BGP</a>
+  <a href="#lab4-1">4.1 spine-1 BGP</a>
+  <a href="#lab4-2">4.2 spine-2 BGP</a>
+  <a href="#lab4-3">4.3 leaf-1 BGP</a>
+  <a href="#lab4-4">4.4 leaf-2 BGP</a>
+  <a href="#lab4-5">4.5 Verify sessions</a>
+  <a href="#lab4-6">4.6 Route exchange</a>
+  <a href="#lab4-7">4.7 Remove statics</a>
+  <a href="#lab4-9">4.9 REST API</a>
+
+  <a href="#lab5" class="lab-link">Lab 5 — OSPF</a>
+  <a href="#lab5-1">5.1 spine-1 OSPF</a>
+  <a href="#lab5-2">5.2 spine-2 OSPF</a>
+  <a href="#lab5-3">5.3 leaf-1 OSPF</a>
+  <a href="#lab5-4">5.4 leaf-2 OSPF</a>
+  <a href="#lab5-5">5.5 Verify process</a>
+  <a href="#lab5-6">5.6 Verify neighbors</a>
+  <a href="#lab5-7">5.7 Interface detail</a>
+  <a href="#lab5-8">5.8 LSDB</a>
+  <a href="#lab5-9">5.9 Routing table</a>
+  <a href="#lab5-10">5.10 OSPF cost</a>
+  <a href="#lab5-11">5.11 Redistribute</a>
+
+  <div class="nav-section">Reference</div>
+  <a href="#summary">Summary Table</a>
+  <a href="#quickref">Quick Reference</a>
+</nav>
+
+<!-- ── Main Content ── -->
+<main>
+
+<!-- Overview -->
+<section id="overview">
+  <h1>AOS-CX Virtual Lab Guide</h1>
+  <p>Five hands-on labs using a virtual 2-spine / 2-leaf network fabric. Each switch runs a full AOS-CX CLI over SSH. No physical hardware required — only Docker.</p>
+
+  <h3 id="topology">Lab Topology</h3>
+  <div class="topology">
+<span style="color:var(--accent)">spine-1</span> (AS 65001)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--accent)">spine-2</span> (AS 65002)
+1/1/1 &nbsp;&nbsp;&nbsp; 1/1/2 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 1/1/1 &nbsp;&nbsp;&nbsp; 1/1/2
+  |&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|
+1/1/49&nbsp;&nbsp; 1/1/49&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 1/1/50&nbsp;&nbsp; 1/1/50
+<span style="color:var(--green)">leaf-1</span> (AS 65101)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--green)">leaf-2</span> (AS 65102)
+  </div>
+
+  <h3 id="access">Switch Access</h3>
+  <table class="access-table">
+    <thead>
+      <tr><th>Switch</th><th>SSH</th><th>REST API</th><th>Credentials</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>spine-1</td><td><code>ssh admin@localhost -p 22881</code></td><td><a href="http://localhost:18881" style="color:var(--accent)">localhost:18881</a></td><td>admin / admin</td></tr>
+      <tr><td>spine-2</td><td><code>ssh admin@localhost -p 22882</code></td><td><a href="http://localhost:18882" style="color:var(--accent)">localhost:18882</a></td><td>admin / admin</td></tr>
+      <tr><td>leaf-1</td><td><code>ssh admin@localhost -p 22883</code></td><td><a href="http://localhost:18883" style="color:var(--accent)">localhost:18883</a></td><td>admin / admin</td></tr>
+      <tr><td>leaf-2</td><td><code>ssh admin@localhost -p 22884</code></td><td><a href="http://localhost:18884" style="color:var(--accent)">localhost:18884</a></td><td>admin / admin</td></tr>
+    </tbody>
+  </table>
+
+  <div class="tip">
+    <span class="callout-label">Tip</span>
+    Open four terminal windows — one per switch — and keep them open throughout the labs.
+  </div>
+</section>
+
+<hr>
+
+<!-- ── LAB 1 ── -->
+<section id="lab1">
+  <div class="lab-header">
+    <h2>Lab 1 — CLI Navigation and Topology Discovery</h2>
+    <div class="lab-meta">
+      <span>⏱ ~20 minutes</span>
+      <span class="pill">spine-1</span>
+      <span class="pill">leaf-1</span>
+    </div>
+  </div>
+  <p><strong>Objective:</strong> Get comfortable with AOS-CX CLI modes and understand the lab topology by exploring what the switches already know about their neighbors.</p>
+
+  <h3 id="lab1-1">1.1 Connect to spine-1</h3>
+  <pre><code><span class="c-bash">ssh admin@localhost -p 22881</span>
+<span class="c-comment"># Password: admin</span></code></pre>
+  <p>You land at the EXEC prompt:</p>
+  <pre><code><span class="c-prompt">spine-1#</span></code></pre>
+
+  <h3 id="lab1-2">1.2 Explore CLI modes</h3>
+  <p>AOS-CX has three main CLI modes. Practice moving between them:</p>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">configure terminal</span>
+<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">interface 1/1/1</span>
+<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">exit</span>
+<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">end</span>
+<span class="c-prompt">spine-1#</span></code></pre>
+
+  <table>
+    <thead><tr><th>Mode</th><th>Prompt</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td>EXEC</td><td><code>switch#</code></td><td>Monitoring and show commands</td></tr>
+      <tr><td>CONFIG</td><td><code>switch(config)#</code></td><td>Global configuration</td></tr>
+      <tr><td>Interface</td><td><code>switch(config-if)#</code></td><td>Per-interface configuration</td></tr>
+    </tbody>
+  </table>
+
+  <p>Type <code>?</code> at any prompt to see available commands.</p>
+
+  <h3 id="lab1-3">1.3 Check software version and system status</h3>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show version</span>
+<span class="c-prompt">spine-1#</span> <span class="c-cmd">show system</span></code></pre>
+  <p>Note the platform name, OS version, and uptime.</p>
+
+  <h3 id="lab1-4">1.4 Explore the interfaces</h3>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show interfaces brief</span></code></pre>
+  <p>You should see 52 data ports plus <code>mgmt</code>. Most ports show <code>link_state: down</code>. Find the two ports that are <strong>up</strong> — these are the wired uplinks to the leaf switches.</p>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show interfaces 1/1/1</span></code></pre>
+
+  <h3 id="lab1-5">1.5 Discover the topology with LLDP</h3>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show lldp neighbors</span></code></pre>
+  <p>Expected output:</p>
+  <pre><code>Local Port       Neighbor             Remote Port      Capabilities
+------------------------------------------------------------------------
+1/1/1            leaf-1               1/1/49           B, R
+1/1/2            leaf-2               1/1/49           B, R</code></pre>
+
+  <p>Connect to <code>leaf-1</code> in a second terminal and run the same command:</p>
+  <pre><code><span class="c-bash">ssh admin@localhost -p 22883</span></code></pre>
+  <pre><code><span class="c-prompt">leaf-1#</span> <span class="c-cmd">show lldp neighbors</span></code></pre>
+  <p>Expected output:</p>
+  <pre><code>Local Port       Neighbor             Remote Port      Capabilities
+------------------------------------------------------------------------
+1/1/49           spine-1              1/1/1            B, R
+1/1/50           spine-2              1/1/1            B, R</code></pre>
+
+  <h3 id="lab1-6">1.6 Check the pre-loaded VLANs</h3>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show vlan</span></code></pre>
+  <table>
+    <thead><tr><th>ID</th><th>Name</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>DEFAULT_VLAN_1</td><td>Default VLAN</td></tr>
+      <tr><td>10</td><td>MGMT</td><td>Management</td></tr>
+      <tr><td>20</td><td>DATA</td><td>User data</td></tr>
+      <tr><td>100</td><td>SERVERS</td><td>Server segment</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="lab1-7">1.7 View the running configuration</h3>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show running-config</span></code></pre>
+  <p>Notice the configuration is currently minimal — just VLANs and interface definitions.</p>
+
+  <h3 id="lab1-8">1.8 Check interface traffic counters</h3>
+  <p>Even with no user traffic, the wired uplinks carry control-plane packets. Check the counters:</p>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show interfaces counters</span></code></pre>
+  <p>Ports <code>1/1/1</code> and <code>1/1/2</code> show non-zero packet and byte counts that grow each time you run the command. All other ports show zeros.</p>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show interfaces counters 1/1/1</span>
+
+<span class="c-prompt">spine-1#</span> <span class="c-cmd">show interfaces counters errors</span></code></pre>
+  <p>In a healthy fabric, errors and drops should all be zero.</p>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">clear interface counters</span>
+<span class="c-prompt">spine-1#</span> <span class="c-cmd">show interfaces counters 1/1/1</span></code></pre>
+
+  <div class="lab-complete">Lab 1 complete. You can navigate CLI modes, read interface and LLDP state, check traffic counters, and understand the physical topology.</div>
+</section>
+
+<hr>
+
+<!-- ── LAB 2 ── -->
+<section id="lab2">
+  <div class="lab-header">
+    <h2>Lab 2 — VLAN Configuration</h2>
+    <div class="lab-meta">
+      <span>⏱ ~25 minutes</span>
+      <span class="pill">leaf-1</span>
+      <span class="pill">leaf-2</span>
+    </div>
+  </div>
+  <p><strong>Objective:</strong> Create VLANs, name them, and assign access ports. Verify the configuration persists and shows correctly.</p>
+  <p>In a spine-leaf fabric, leaf switches connect to end hosts. Access ports carry a single VLAN (untagged). In this lab you will create two new VLANs on both leaf switches and assign access ports to them.</p>
+
+  <h3 id="lab2-1">2.1 Create VLANs on leaf-1</h3>
+  <pre><code><span class="c-bash">ssh admin@localhost -p 22883</span></code></pre>
+  <pre><code><span class="c-prompt">leaf-1#</span> <span class="c-cmd">configure terminal</span>
+<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">vlan 200</span>
+<span class="c-prompt">leaf-1(config-vlan-200)#</span> <span class="c-cmd">name ENGINEERING</span>
+<span class="c-prompt">leaf-1(config-vlan-200)#</span> <span class="c-cmd">exit</span>
+
+<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">vlan 300</span>
+<span class="c-prompt">leaf-1(config-vlan-300)#</span> <span class="c-cmd">name GUEST_WIFI</span>
+<span class="c-prompt">leaf-1(config-vlan-300)#</span> <span class="c-cmd">exit</span></code></pre>
+
+  <h3 id="lab2-2">2.2 Assign access ports</h3>
+  <p>Put ports 1/1/1 and 1/1/2 in VLAN 200 (Engineering):</p>
+  <pre><code><span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">interface 1/1/1</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">description Engineering-PC-1</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">vlan access 200</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">exit</span>
+
+<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">interface 1/1/2</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">description Engineering-PC-2</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">vlan access 200</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">exit</span></code></pre>
+
+  <p>Put ports 1/1/5 and 1/1/6 in VLAN 300 (Guest WiFi):</p>
+  <pre><code><span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">interface 1/1/5</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">description Guest-AP-1</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">vlan access 300</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">exit</span>
+
+<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">interface 1/1/6</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">description Guest-AP-2</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">vlan access 300</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">exit</span>
+
+<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">end</span></code></pre>
+
+  <h3 id="lab2-3">2.3 Verify</h3>
+  <pre><code><span class="c-prompt">leaf-1#</span> <span class="c-cmd">show vlan</span>
+<span class="c-prompt">leaf-1#</span> <span class="c-cmd">show interfaces 1/1/1</span>
+<span class="c-prompt">leaf-1#</span> <span class="c-cmd">show interfaces 1/1/5</span>
+<span class="c-prompt">leaf-1#</span> <span class="c-cmd">show running-config</span></code></pre>
+
+  <h3 id="lab2-4">2.4 Repeat on leaf-2</h3>
+  <pre><code><span class="c-bash">ssh admin@localhost -p 22884</span></code></pre>
+  <pre><code><span class="c-prompt">leaf-2#</span> <span class="c-cmd">configure terminal</span>
+<span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">vlan 200</span>
+<span class="c-prompt">leaf-2(config-vlan-200)#</span> <span class="c-cmd">name ENGINEERING</span>
+<span class="c-prompt">leaf-2(config-vlan-200)#</span> <span class="c-cmd">exit</span>
+<span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">vlan 300</span>
+<span class="c-prompt">leaf-2(config-vlan-300)#</span> <span class="c-cmd">name GUEST_WIFI</span>
+<span class="c-prompt">leaf-2(config-vlan-300)#</span> <span class="c-cmd">exit</span>
+<span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">end</span></code></pre>
+
+  <h3 id="lab2-5">2.5 Save the configuration</h3>
+  <pre><code><span class="c-prompt">leaf-1#</span> <span class="c-cmd">write memory</span>
+<span class="c-prompt">leaf-2#</span> <span class="c-cmd">write memory</span></code></pre>
+
+  <div class="challenge">
+    <span class="callout-label">Challenge</span>
+    What VLAN ID range is valid on AOS-CX? Try to create VLAN 4095 and see what happens.<br><br>
+    What happens if you try to delete VLAN 1?
+  </div>
+
+  <div class="lab-complete">Lab 2 complete. You can create VLANs, name them, assign access ports, and save configuration.</div>
+</section>
+
+<hr>
+
+<!-- ── LAB 3 ── -->
+<section id="lab3">
+  <div class="lab-header">
+    <h2>Lab 3 — Layer 3 Interfaces and Static Routing</h2>
+    <div class="lab-meta">
+      <span>⏱ ~30 minutes</span>
+      <span class="pill">spine-1</span>
+      <span class="pill">spine-2</span>
+      <span class="pill">leaf-1</span>
+      <span class="pill">leaf-2</span>
+    </div>
+  </div>
+  <p><strong>Objective:</strong> Assign IP addresses to uplink interfaces, configure static routes, verify the routing table, and simulate a link failure.</p>
+
+  <h3>IP Address Plan</h3>
+  <table>
+    <thead><tr><th>Link</th><th>Interface</th><th>IP Address</th></tr></thead>
+    <tbody>
+      <tr><td>spine-1 → leaf-1</td><td>spine-1: 1/1/1</td><td>10.0.1.1/30</td></tr>
+      <tr><td>spine-1 → leaf-1</td><td>leaf-1: 1/1/49</td><td>10.0.1.2/30</td></tr>
+      <tr><td>spine-1 → leaf-2</td><td>spine-1: 1/1/2</td><td>10.0.2.1/30</td></tr>
+      <tr><td>spine-1 → leaf-2</td><td>leaf-2: 1/1/49</td><td>10.0.2.2/30</td></tr>
+      <tr><td>spine-2 → leaf-1</td><td>spine-2: 1/1/1</td><td>10.0.3.1/30</td></tr>
+      <tr><td>spine-2 → leaf-1</td><td>leaf-1: 1/1/50</td><td>10.0.3.2/30</td></tr>
+      <tr><td>spine-2 → leaf-2</td><td>spine-2: 1/1/2</td><td>10.0.4.1/30</td></tr>
+      <tr><td>spine-2 → leaf-2</td><td>leaf-2: 1/1/50</td><td>10.0.4.2/30</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="lab3-1">3.1 Configure spine-1</h3>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">configure terminal</span>
+
+<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">interface 1/1/1</span>
+<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">ip address 10.0.1.1/30</span>
+<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">exit</span>
+
+<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">interface 1/1/2</span>
+<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">ip address 10.0.2.1/30</span>
+<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">exit</span>
+
+<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">end</span></code></pre>
+
+  <h3 id="lab3-2">3.2 Configure spine-2</h3>
+  <pre><code><span class="c-prompt">spine-2#</span> <span class="c-cmd">configure terminal</span>
+
+<span class="c-prompt">spine-2(config)#</span> <span class="c-cmd">interface 1/1/1</span>
+<span class="c-prompt">spine-2(config-if)#</span> <span class="c-cmd">ip address 10.0.3.1/30</span>
+<span class="c-prompt">spine-2(config-if)#</span> <span class="c-cmd">exit</span>
+
+<span class="c-prompt">spine-2(config)#</span> <span class="c-cmd">interface 1/1/2</span>
+<span class="c-prompt">spine-2(config-if)#</span> <span class="c-cmd">ip address 10.0.4.1/30</span>
+<span class="c-prompt">spine-2(config-if)#</span> <span class="c-cmd">exit</span>
+
+<span class="c-prompt">spine-2(config)#</span> <span class="c-cmd">end</span></code></pre>
+
+  <h3 id="lab3-3">3.3 Configure leaf-1</h3>
+  <pre><code><span class="c-prompt">leaf-1#</span> <span class="c-cmd">configure terminal</span>
+
+<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">interface 1/1/49</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">ip address 10.0.1.2/30</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">exit</span>
+
+<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">interface 1/1/50</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">ip address 10.0.3.2/30</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">exit</span>
+
+<span class="c-comment"># Default route via spine-1</span>
+<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">ip route 0.0.0.0/0 10.0.1.1</span>
+
+<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">end</span></code></pre>
+
+  <h3 id="lab3-4">3.4 Configure leaf-2</h3>
+  <pre><code><span class="c-prompt">leaf-2#</span> <span class="c-cmd">configure terminal</span>
+
+<span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">interface 1/1/49</span>
+<span class="c-prompt">leaf-2(config-if)#</span> <span class="c-cmd">ip address 10.0.2.2/30</span>
+<span class="c-prompt">leaf-2(config-if)#</span> <span class="c-cmd">exit</span>
+
+<span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">interface 1/1/50</span>
+<span class="c-prompt">leaf-2(config-if)#</span> <span class="c-cmd">ip address 10.0.4.2/30</span>
+<span class="c-prompt">leaf-2(config-if)#</span> <span class="c-cmd">exit</span>
+
+<span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">ip route 0.0.0.0/0 10.0.2.1</span>
+<span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">end</span></code></pre>
+
+  <h3 id="lab3-5">3.5 Verify the routing tables</h3>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show ip route</span>
+<span class="c-prompt">leaf-1#</span>  <span class="c-cmd">show ip route</span></code></pre>
+  <p>On <code>leaf-1</code> you should see:</p>
+  <pre><code>Codes: K - kernel, C - connected, S - static, B - BGP
+
+K    0.0.0.0/0 [0/0]
+C    10.0.1.0/30 is directly connected, 1/1/49
+C    10.0.3.0/30 is directly connected, 1/1/50
+S    0.0.0.0/0 via 10.0.1.1 [1/0]</code></pre>
+
+  <h3 id="lab3-6">3.6 Test with ping and traceroute</h3>
+  <pre><code><span class="c-prompt">leaf-1#</span> <span class="c-cmd">ping 10.0.1.1</span>
+<span class="c-prompt">leaf-1#</span> <span class="c-cmd">ping 10.0.3.1</span>
+<span class="c-prompt">leaf-1#</span> <span class="c-cmd">traceroute 10.0.4.1</span></code></pre>
+
+  <h3 id="lab3-7">3.7 Simulate a link failure with shutdown</h3>
+  <p>Shut down the spine-1 uplink toward leaf-1 and observe the topology change:</p>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">configure terminal</span>
+<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">interface 1/1/1</span>
+<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">shutdown</span>
+<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">end</span></code></pre>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show lldp neighbors</span>
+<span class="c-prompt">spine-1#</span> <span class="c-cmd">show interfaces counters</span>
+<span class="c-prompt">spine-1#</span> <span class="c-cmd">show ip route</span></code></pre>
+  <p>Expected: <code>leaf-1</code> disappears from LLDP. Port <code>1/1/1</code> shows zero counters.</p>
+  <p>Restore the link:</p>
+  <pre><code><span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">no shutdown</span>
+<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">end</span>
+<span class="c-prompt">spine-1#</span> <span class="c-cmd">show lldp neighbors</span></code></pre>
+
+  <div class="note">
+    <span class="callout-label">Key concept</span>
+    A port going dark drops LLDP neighbors, affects routing adjacencies, and causes traffic failures. Knowing how to identify and reverse this with <code>no shutdown</code> is a core operational skill.
+  </div>
+
+  <h3 id="lab3-8">3.8 Add a static route on the spines</h3>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">configure terminal</span>
+<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">ip route 10.0.3.0/30 10.0.1.2</span>
+<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">end</span>
+<span class="c-prompt">spine-1#</span> <span class="c-cmd">show ip route</span></code></pre>
+
+  <div class="challenge">
+    <span class="callout-label">Challenge</span>
+    What is the problem with a single static default route on leaf-1? What happens if spine-1 goes down?<br><br>
+    Add a second default route on leaf-1 via <code>10.0.3.1</code> (spine-2). Does <code>show ip route</code> show both? In a real switch, you can set an administrative distance to prefer one over the other.
+  </div>
+
+  <div class="lab-complete">Lab 3 complete. You can assign IP addresses to interfaces, configure static routes, and verify Layer 3 reachability.</div>
+</section>
+
+<hr>
+
+<!-- ── LAB 4 ── -->
+<section id="lab4">
+  <div class="lab-header">
+    <h2>Lab 4 — BGP Configuration</h2>
+    <div class="lab-meta">
+      <span>⏱ ~35 minutes</span>
+      <span class="pill">spine-1</span>
+      <span class="pill">spine-2</span>
+      <span class="pill">leaf-1</span>
+      <span class="pill">leaf-2</span>
+    </div>
+  </div>
+  <p><strong>Objective:</strong> Replace static routing with eBGP. Configure BGP peering, advertise networks, and verify session establishment and route exchange.</p>
+  <p><strong>Prerequisite:</strong> Lab 3 IP addresses must be configured on all uplinks.</p>
+
+  <p>BGP (Border Gateway Protocol) is the routing protocol of the internet and is widely used inside data centers. In a spine-leaf fabric, eBGP (different AS numbers) is commonly used because it is simple to configure and scales well.</p>
+
+  <h3>AS Number Plan</h3>
+  <table>
+    <thead><tr><th>Switch</th><th>AS Number</th></tr></thead>
+    <tbody>
+      <tr><td>spine-1</td><td>65001</td></tr>
+      <tr><td>spine-2</td><td>65002</td></tr>
+      <tr><td>leaf-1</td><td>65101</td></tr>
+      <tr><td>leaf-2</td><td>65102</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="lab4-1">4.1 Configure BGP on spine-1</h3>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">configure terminal</span>
+<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">router bgp 65001</span>
+<span class="c-prompt">spine-1(config-router)#</span> <span class="c-cmd">bgp router-id 10.255.0.1</span>
+<span class="c-prompt">spine-1(config-router)#</span> <span class="c-cmd">neighbor 10.0.1.2 remote-as 65101</span>
+<span class="c-prompt">spine-1(config-router)#</span> <span class="c-cmd">neighbor 10.0.2.2 remote-as 65102</span>
+<span class="c-prompt">spine-1(config-router)#</span> <span class="c-cmd">network 10.0.1.0/30</span>
+<span class="c-prompt">spine-1(config-router)#</span> <span class="c-cmd">network 10.0.2.0/30</span>
+<span class="c-prompt">spine-1(config-router)#</span> <span class="c-cmd">end</span></code></pre>
+
+  <h3 id="lab4-2">4.2 Configure BGP on spine-2</h3>
+  <pre><code><span class="c-prompt">spine-2(config)#</span> <span class="c-cmd">router bgp 65002</span>
+<span class="c-prompt">spine-2(config-router)#</span> <span class="c-cmd">bgp router-id 10.255.0.2</span>
+<span class="c-prompt">spine-2(config-router)#</span> <span class="c-cmd">neighbor 10.0.3.2 remote-as 65101</span>
+<span class="c-prompt">spine-2(config-router)#</span> <span class="c-cmd">neighbor 10.0.4.2 remote-as 65102</span>
+<span class="c-prompt">spine-2(config-router)#</span> <span class="c-cmd">network 10.0.3.0/30</span>
+<span class="c-prompt">spine-2(config-router)#</span> <span class="c-cmd">network 10.0.4.0/30</span>
+<span class="c-prompt">spine-2(config-router)#</span> <span class="c-cmd">end</span></code></pre>
+
+  <h3 id="lab4-3">4.3 Configure BGP on leaf-1</h3>
+  <pre><code><span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">router bgp 65101</span>
+<span class="c-prompt">leaf-1(config-router)#</span> <span class="c-cmd">bgp router-id 10.255.0.3</span>
+<span class="c-prompt">leaf-1(config-router)#</span> <span class="c-cmd">neighbor 10.0.1.1 remote-as 65001</span>
+<span class="c-prompt">leaf-1(config-router)#</span> <span class="c-cmd">neighbor 10.0.3.1 remote-as 65002</span>
+<span class="c-prompt">leaf-1(config-router)#</span> <span class="c-cmd">network 10.0.1.0/30</span>
+<span class="c-prompt">leaf-1(config-router)#</span> <span class="c-cmd">network 10.0.3.0/30</span>
+<span class="c-prompt">leaf-1(config-router)#</span> <span class="c-cmd">end</span></code></pre>
+
+  <h3 id="lab4-4">4.4 Configure BGP on leaf-2</h3>
+  <pre><code><span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">router bgp 65102</span>
+<span class="c-prompt">leaf-2(config-router)#</span> <span class="c-cmd">bgp router-id 10.255.0.4</span>
+<span class="c-prompt">leaf-2(config-router)#</span> <span class="c-cmd">neighbor 10.0.2.1 remote-as 65001</span>
+<span class="c-prompt">leaf-2(config-router)#</span> <span class="c-cmd">neighbor 10.0.4.1 remote-as 65002</span>
+<span class="c-prompt">leaf-2(config-router)#</span> <span class="c-cmd">network 10.0.2.0/30</span>
+<span class="c-prompt">leaf-2(config-router)#</span> <span class="c-cmd">network 10.0.4.0/30</span>
+<span class="c-prompt">leaf-2(config-router)#</span> <span class="c-cmd">end</span></code></pre>
+
+  <h3 id="lab4-5">4.5 Verify BGP sessions</h3>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show bgp summary</span></code></pre>
+  <pre><code>BGP router identifier 10.255.0.1, local AS number 65001
+
+Neighbor         AS         MsgRcvd    MsgSent    Up/Down      State/PfxRcd
+------------------------------------------------------------------------
+10.0.1.2         65101      151        151        00:04:17     Established (4)
+10.0.2.2         65102      151        151        00:04:17     Established (4)</code></pre>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show bgp neighbors</span>
+<span class="c-prompt">spine-1#</span> <span class="c-cmd">show bgp neighbors 10.0.1.2</span></code></pre>
+
+  <h3 id="lab4-6">4.6 Verify route exchange</h3>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show ip route</span>
+<span class="c-prompt">leaf-1#</span>  <span class="c-cmd">show ip route</span></code></pre>
+  <p>BGP-learned routes appear with a <code>B</code> prefix. With eBGP, leaf-1 has two paths to every destination — one via each spine. This provides redundancy: if one spine fails, the other path continues to carry traffic.</p>
+
+  <h3 id="lab4-7">4.7 Remove static routes (optional)</h3>
+  <pre><code><span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">no ip route 0.0.0.0/0 10.0.1.1</span>
+<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">end</span>
+<span class="c-prompt">leaf-1#</span> <span class="c-cmd">show ip route</span></code></pre>
+
+  <h3 id="lab4-9">4.9 Explore with the REST API</h3>
+  <pre><code><span class="c-comment"># Login and capture the auth token</span>
+<span class="c-bash">TOKEN=$(curl -si -X POST http://localhost:18881/rest/v10.04/login \
+  -d "username=admin&amp;password=admin" \
+  | grep -i x-auth-token | awk '{print $2}' | tr -d '\r')</span>
+
+<span class="c-comment"># Check interface 1/1/1</span>
+<span class="c-bash">curl -s -H "x-auth-token: $TOKEN" \
+  http://localhost:18881/rest/v10.04/system/interfaces/1%2F1%2F1 | python3 -m json.tool</span></code></pre>
+  <p>Browse the interactive API docs at: <a href="http://localhost:18881/docs" style="color:var(--accent)">http://localhost:18881/docs</a></p>
+
+  <div class="challenge">
+    <span class="callout-label">Challenge</span>
+    <strong>Dual-path redundancy:</strong> BGP at each leaf has two paths to every destination. Describe why this is better than a traditional three-tier network with spanning tree.<br><br>
+    <strong>Add a network:</strong> Create a new server subnet on leaf-1 (<code>10.100.1.0/24</code>) via static route and advertise it via BGP. Verify that spine-1 and spine-2 learn about it.
+  </div>
+
+  <div class="lab-complete">Lab 4 complete. You have configured a full eBGP spine-leaf fabric with dynamic route exchange.</div>
+</section>
+
+<hr>
+
+<!-- ── LAB 5 ── -->
+<section id="lab5">
+  <div class="lab-header">
+    <h2>Lab 5 — OSPF Configuration</h2>
+    <div class="lab-meta">
+      <span>⏱ ~35 minutes</span>
+      <span class="pill">spine-1</span>
+      <span class="pill">spine-2</span>
+      <span class="pill">leaf-1</span>
+      <span class="pill">leaf-2</span>
+    </div>
+  </div>
+  <p><strong>Objective:</strong> Configure OSPF across the spine-leaf fabric, verify neighbor adjacencies, inspect the link-state database, and compare OSPF behavior with BGP.</p>
+  <p><strong>Prerequisite:</strong> Lab 3 IP addresses must be configured on all uplinks.</p>
+
+  <p>OSPF (Open Shortest Path First) is a link-state routing protocol. Each router floods information about its own links to every other router in the area. Every router then independently runs the Dijkstra SPF algorithm to compute shortest paths.</p>
+
+  <p>Key differences from BGP: OSPF discovers neighbors automatically via Hello packets, converges in seconds after a topology change, and uses a cost metric based on bandwidth.</p>
+  <p>This lab uses OSPF area 0 (the backbone area). All OSPF routers must connect to area 0.</p>
+
+  <h3 id="lab5-1">5.1 Configure OSPF on spine-1</h3>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">configure terminal</span>
+
+<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">interface 1/1/1</span>
+<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">ip address 10.0.1.1/30</span>
+<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
+<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">exit</span>
+
+<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">interface 1/1/2</span>
+<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">ip address 10.0.2.1/30</span>
+<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
+<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">exit</span>
+
+<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">router ospf 1</span>
+<span class="c-prompt">spine-1(config-router-ospf-1)#</span> <span class="c-cmd">router-id 10.255.0.1</span>
+<span class="c-prompt">spine-1(config-router-ospf-1)#</span> <span class="c-cmd">passive-interface mgmt</span>
+<span class="c-prompt">spine-1(config-router-ospf-1)#</span> <span class="c-cmd">end</span></code></pre>
+
+  <div class="tip">
+    <span class="callout-label">Tip</span>
+    <code>passive-interface mgmt</code> suppresses OSPF Hello packets on the management interface. Always suppress OSPF on interfaces that face end hosts or management networks to prevent rogue adjacencies.
+  </div>
+
+  <h3 id="lab5-2">5.2 Configure OSPF on spine-2</h3>
+  <pre><code><span class="c-prompt">spine-2(config)#</span> <span class="c-cmd">interface 1/1/1</span>
+<span class="c-prompt">spine-2(config-if)#</span> <span class="c-cmd">ip address 10.0.3.1/30</span>
+<span class="c-prompt">spine-2(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
+<span class="c-prompt">spine-2(config-if)#</span> <span class="c-cmd">exit</span>
+
+<span class="c-prompt">spine-2(config)#</span> <span class="c-cmd">interface 1/1/2</span>
+<span class="c-prompt">spine-2(config-if)#</span> <span class="c-cmd">ip address 10.0.4.1/30</span>
+<span class="c-prompt">spine-2(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
+<span class="c-prompt">spine-2(config-if)#</span> <span class="c-cmd">exit</span>
+
+<span class="c-prompt">spine-2(config)#</span> <span class="c-cmd">router ospf 1</span>
+<span class="c-prompt">spine-2(config-router-ospf-1)#</span> <span class="c-cmd">router-id 10.255.0.2</span>
+<span class="c-prompt">spine-2(config-router-ospf-1)#</span> <span class="c-cmd">passive-interface mgmt</span>
+<span class="c-prompt">spine-2(config-router-ospf-1)#</span> <span class="c-cmd">end</span></code></pre>
+
+  <h3 id="lab5-3">5.3 Configure OSPF on leaf-1</h3>
+  <pre><code><span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">interface 1/1/49</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">ip address 10.0.1.2/30</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">exit</span>
+
+<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">interface 1/1/50</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">ip address 10.0.3.2/30</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
+<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">exit</span>
+
+<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">router ospf 1</span>
+<span class="c-prompt">leaf-1(config-router-ospf-1)#</span> <span class="c-cmd">router-id 10.255.0.3</span>
+<span class="c-prompt">leaf-1(config-router-ospf-1)#</span> <span class="c-cmd">passive-interface mgmt</span>
+<span class="c-prompt">leaf-1(config-router-ospf-1)#</span> <span class="c-cmd">end</span></code></pre>
+
+  <h3 id="lab5-4">5.4 Configure OSPF on leaf-2</h3>
+  <pre><code><span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">interface 1/1/49</span>
+<span class="c-prompt">leaf-2(config-if)#</span> <span class="c-cmd">ip address 10.0.2.2/30</span>
+<span class="c-prompt">leaf-2(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
+<span class="c-prompt">leaf-2(config-if)#</span> <span class="c-cmd">exit</span>
+
+<span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">interface 1/1/50</span>
+<span class="c-prompt">leaf-2(config-if)#</span> <span class="c-cmd">ip address 10.0.4.2/30</span>
+<span class="c-prompt">leaf-2(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
+<span class="c-prompt">leaf-2(config-if)#</span> <span class="c-cmd">exit</span>
+
+<span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">router ospf 1</span>
+<span class="c-prompt">leaf-2(config-router-ospf-1)#</span> <span class="c-cmd">router-id 10.255.0.4</span>
+<span class="c-prompt">leaf-2(config-router-ospf-1)#</span> <span class="c-cmd">passive-interface mgmt</span>
+<span class="c-prompt">leaf-2(config-router-ospf-1)#</span> <span class="c-cmd">end</span></code></pre>
+
+  <h3 id="lab5-5">5.5 Verify the OSPF process</h3>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show ip ospf</span></code></pre>
+  <pre><code> Routing Process OSPF 1 with ID 10.255.0.1
+ Process uptime: 00:02:14
+ Number of areas: 1
+ Number of active interfaces: 2
+ Number of neighbors: 2
+
+ Area 0:
+   Number of interfaces: 2
+   SPF algorithm executed once</code></pre>
+
+  <h3 id="lab5-6">5.6 Verify OSPF neighbors</h3>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show ip ospf neighbors</span></code></pre>
+  <pre><code>Neighbor ID      Pri   State          Dead Time    Address          Interface
+------------------------------------------------------------------------------
+10.255.0.3       1     Full/DR        00:00:38     10.0.1.2         1/1/1
+10.255.0.4       1     Full/DR        00:00:35     10.0.2.2         1/1/2</code></pre>
+  <p>A state of <code>Full</code> means the neighbor relationship is complete and LSAs have been exchanged. This is the desired state.</p>
+  <pre><code><span class="c-prompt">leaf-1#</span> <span class="c-cmd">show ip ospf neighbors</span></code></pre>
+
+  <h3 id="lab5-7">5.7 Inspect OSPF interface detail</h3>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show ip ospf interface</span></code></pre>
+  <p>Shows per-interface OSPF parameters: area assignment, cost, Hello/Dead timers, and DR/BDR state.</p>
+
+  <h3 id="lab5-8">5.8 Examine the link-state database</h3>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show ip ospf database</span></code></pre>
+  <p>The LSDB contains Router LSAs — one per OSPF router in the area. Each router floods its own LSA describing its links and their costs. Every router in the area has an identical copy.</p>
+
+  <h3 id="lab5-9">5.9 Check the routing table</h3>
+  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show ip route</span>
+<span class="c-prompt">leaf-1#</span>  <span class="c-cmd">show ip route</span></code></pre>
+  <p>OSPF-learned routes appear with the <code>O</code> prefix and administrative distance 110.</p>
+
+  <h3 id="lab5-10">5.10 Tune the OSPF cost</h3>
+  <p>OSPF uses cost to select the best path. Lower cost wins. Default is 100.</p>
+  <pre><code><span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">interface 1/1/1</span>
+<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">ip ospf cost 10</span>
+<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">end</span>
+<span class="c-prompt">spine-1#</span> <span class="c-cmd">show ip ospf interface</span></code></pre>
+
+  <h3 id="lab5-11">5.11 Redistribute static routes into OSPF</h3>
+  <pre><code><span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">router ospf 1</span>
+<span class="c-prompt">spine-1(config-router-ospf-1)#</span> <span class="c-cmd">redistribute static</span>
+<span class="c-prompt">spine-1(config-router-ospf-1)#</span> <span class="c-cmd">end</span>
+<span class="c-prompt">spine-1#</span> <span class="c-cmd">show running-config</span></code></pre>
+
+  <div class="challenge">
+    <span class="callout-label">Challenge</span>
+    <strong>OSPF vs BGP:</strong> Both labs use the same fabric and IP plan. What are the practical differences? Consider convergence speed, configuration complexity, scalability to hundreds of switches, and policy control.<br><br>
+    <strong>OSPF cost and path selection:</strong> Set <code>ip ospf cost 1</code> on spine-1's 1/1/1 and <code>ip ospf cost 1000</code> on 1/1/2. How does this affect which path leaf-1 prefers to reach leaf-2?<br><br>
+    <strong>Multi-area OSPF:</strong> This lab uses only area 0. Research why large networks use multiple areas. What is the role of an ABR (Area Border Router)?
+  </div>
+
+  <div class="lab-complete">Lab 5 complete. You have configured OSPF across the spine-leaf fabric, verified neighbor adjacencies, and inspected the link-state database.</div>
+</section>
+
+<hr>
+
+<!-- ── Summary ── -->
+<section id="summary">
+  <h2>Summary</h2>
+  <table class="summary-table">
+    <thead>
+      <tr><th>Lab</th><th>Topic</th><th>Key Commands</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>CLI navigation and topology discovery</td><td><code>show system</code>, <code>show interfaces brief</code>, <code>show lldp neighbors</code>, <code>show interfaces counters</code></td></tr>
+      <tr><td>2</td><td>VLAN configuration</td><td><code>vlan</code>, <code>name</code>, <code>vlan access</code>, <code>show vlan</code></td></tr>
+      <tr><td>3</td><td>Layer 3 interfaces and static routing</td><td><code>ip address</code>, <code>ip route</code>, <code>show ip route</code>, <code>ping</code>, <code>traceroute</code>, <code>shutdown</code></td></tr>
+      <tr><td>4</td><td>BGP configuration</td><td><code>router bgp</code>, <code>neighbor</code>, <code>network</code>, <code>show bgp summary</code></td></tr>
+      <tr><td>5</td><td>OSPF configuration</td><td><code>router ospf</code>, <code>ip ospf area</code>, <code>ip ospf cost</code>, <code>show ip ospf neighbors</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="quickref">
+  <h2>Quick Reference</h2>
+
+  <h3>CLI mode navigation</h3>
+  <pre><code><span class="c-prompt">switch#</span> <span class="c-cmd">configure terminal</span>          <span class="c-comment">→ enter CONFIG mode</span>
+<span class="c-prompt">switch(config)#</span> <span class="c-cmd">interface 1/1/1</span>    <span class="c-comment">→ enter INTERFACE mode</span>
+<span class="c-prompt">switch(config-if)#</span> <span class="c-cmd">exit</span>            <span class="c-comment">→ back to CONFIG</span>
+<span class="c-prompt">switch(config)#</span> <span class="c-cmd">router ospf 1</span>     <span class="c-comment">→ enter OSPF config mode</span>
+<span class="c-prompt">switch(config-router-ospf-1)#</span> <span class="c-cmd">end</span> <span class="c-comment">→ back to EXEC</span>
+<span class="c-prompt">switch(config)#</span> <span class="c-cmd">router bgp 65001</span>  <span class="c-comment">→ enter BGP config mode</span>
+<span class="c-prompt">switch(config-router)#</span> <span class="c-cmd">end</span>        <span class="c-comment">→ back to EXEC</span>
+<span class="c-prompt">switch#</span> <span class="c-cmd">exit</span>                       <span class="c-comment">→ disconnect</span></code></pre>
+
+  <h3>Show commands</h3>
+  <pre><code><span class="c-cmd">show version</span>                          <span class="c-comment">Software version</span>
+<span class="c-cmd">show system</span>                           <span class="c-comment">Uptime, CPU, memory</span>
+<span class="c-cmd">show interfaces brief</span>                 <span class="c-comment">All interfaces in a table</span>
+<span class="c-cmd">show interfaces &lt;name&gt;</span>                <span class="c-comment">Single interface detail</span>
+<span class="c-cmd">show vlan</span>                             <span class="c-comment">VLAN table</span>
+<span class="c-cmd">show lldp neighbors</span>                   <span class="c-comment">Physical neighbor table</span>
+<span class="c-cmd">show interfaces counters</span>              <span class="c-comment">Packet/byte counters for all interfaces</span>
+<span class="c-cmd">show interfaces counters &lt;name&gt;</span>       <span class="c-comment">Counters for a single interface</span>
+<span class="c-cmd">show interfaces counters errors</span>       <span class="c-comment">Error and drop counters</span>
+<span class="c-cmd">clear interface counters</span>              <span class="c-comment">Reset all interface counters</span>
+<span class="c-cmd">show ip interface</span>                     <span class="c-comment">L3 interface summary</span>
+<span class="c-cmd">show ip route</span>                         <span class="c-comment">Routing table (C/S/O/B codes)</span>
+<span class="c-cmd">show ip ospf</span>                          <span class="c-comment">OSPF process summary</span>
+<span class="c-cmd">show ip ospf neighbors</span>                <span class="c-comment">OSPF neighbor adjacency table</span>
+<span class="c-cmd">show ip ospf interface</span>                <span class="c-comment">Per-interface OSPF parameters</span>
+<span class="c-cmd">show ip ospf database</span>                 <span class="c-comment">OSPF link-state database</span>
+<span class="c-cmd">show bgp summary</span>                      <span class="c-comment">BGP peer status</span>
+<span class="c-cmd">show bgp neighbors</span>                    <span class="c-comment">BGP session detail</span>
+<span class="c-cmd">show running-config</span>                   <span class="c-comment">Current configuration</span>
+<span class="c-cmd">show log</span>                              <span class="c-comment">System event log</span></code></pre>
+
+  <h3>Saving configuration</h3>
+  <pre><code><span class="c-cmd">write memory</span>
+<span class="c-cmd">copy running-config startup-config</span></code></pre>
+</section>
+
+</main>
+</div>
+
+<script>
+  // Highlight active nav link on scroll
+  const sections = document.querySelectorAll('[id]');
+  const navLinks = document.querySelectorAll('nav a[href^="#"]');
+  const headerH = 56;
+
+  function onScroll() {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY + headerH + 20 >= s.offsetTop) current = s.id;
+    });
+    navLinks.forEach(a => {
+      a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+    });
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>
+</body>
+</html>
