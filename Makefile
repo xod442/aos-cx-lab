@@ -1,42 +1,57 @@
 REGISTRY   ?= xod442
 SIM_IMAGE  ?= $(REGISTRY)/aos-cx-sim:latest
 CTL_IMAGE  ?= $(REGISTRY)/aos-cx-controller:latest
-NAMESPACE  ?= aos-cx-lab
-CLUSTER    ?= aos-cx-lab
 
-.PHONY: cluster build load apply run logs ports clean all
-
-# Create a kind cluster with host port mappings for NodePort access
-cluster:
-	kind create cluster --name $(CLUSTER) --config kind-config.yaml
+.PHONY: all build up down logs ports clean reset push
 
 # Build both Docker images
 build:
 	docker build -t $(SIM_IMAGE) sim/
 	docker build -t $(CTL_IMAGE) controller/
 
-# Load images into kind (no registry needed)
-load:
-	kind load docker-image $(SIM_IMAGE) --name $(CLUSTER)
-	kind load docker-image $(CTL_IMAGE) --name $(CLUSTER)
+# Start the lab (build first if images missing)
+up:
+	docker compose up -d
+	@echo ""
+	@echo "Waiting for topology to wire up..."
+	@cid=$$(docker compose ps -q controller); \
+	 while [ -z "$$cid" ]; do sleep 1; cid=$$(docker compose ps -q controller); done; \
+	 docker wait "$$cid" > /dev/null
+	@docker compose logs controller
+	@echo ""
 
-# Apply namespace + RBAC + configmap (idempotent)
-apply:
-	kubectl apply -f k8s/namespace.yaml
-	kubectl apply -f k8s/controller-rbac.yaml
-	kubectl apply -f k8s/topology-configmap.yaml
-	kubectl apply -f k8s/ssh-host-key-secret.yaml
+# Build + start
+all: build up
 
-# Run the controller job (delete old one first if it exists)
-run:
-	kubectl delete job topology-controller -n $(NAMESPACE) --ignore-not-found
-	kubectl apply -f k8s/controller-job.yaml
+# Tear down containers (keeps images)
+down:
+	docker compose down
 
-# Stream controller logs
+# Full teardown including images
+clean:
+	docker compose down --rmi local
+
+# Wipe switch state and re-wire without rebuilding images
+reset:
+	docker compose restart spine-1 spine-2 leaf-1 leaf-2
+	@echo "Waiting for switches to restart..."
+	@sleep 8
+	docker compose restart controller
+	@cid=$$(docker compose ps -q controller); \
+	 while [ -z "$$cid" ]; do sleep 1; cid=$$(docker compose ps -q controller); done; \
+	 docker wait "$$cid" > /dev/null
+	@docker compose logs controller
+
+# Stream live logs
 logs:
-	kubectl logs -n $(NAMESPACE) -l job-name=topology-controller -f --tail=100
+	docker compose logs -f
 
-# Print the switch access table
+# Push images to Docker Hub
+push:
+	docker push $(SIM_IMAGE)
+	docker push $(CTL_IMAGE)
+
+# Print switch access table
 ports:
 	@echo ""
 	@echo "Switch endpoints:"
@@ -49,10 +64,3 @@ ports:
 	@echo ""
 	@echo "  Credentials: admin / admin"
 	@echo ""
-
-# Delete and recreate cluster from scratch
-clean:
-	kind delete cluster --name $(CLUSTER)
-
-# One-shot: cluster + build + load + deploy + run
-all: cluster build load apply run

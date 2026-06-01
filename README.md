@@ -1,87 +1,95 @@
 # AOS-CX Virtual Lab
 
-A Kubernetes-based virtual network lab that runs multiple AOS-CX switch simulators as pods and wires their ports together via REST API — no physical hardware needed. Designed to work with [Argus Network Manager](https://github.com/xod442/scoob).
+A Docker-based virtual network lab that runs multiple AOS-CX switch simulators and wires their ports together via REST API — no physical hardware, no Kubernetes, no cloud account needed. Spin up four switches on your laptop in under a minute.
 
-**[Student Lab Guide →](labs/lab-guide.md)** — four hands-on labs covering CLI navigation, VLANs, static routing, and BGP.
+Designed to work with [Argus Network Manager](https://github.com/xod442/scoob).
+
+**[Student Lab Guide →](labs/lab-guide.md)** — hands-on labs covering CLI navigation, VLANs, static routing, BGP, OSPF, and more.
 
 ---
 
 ## How it works
 
 ```
-topology.yaml  ──►  Topology Controller  ──►  K8s Deployments (one pod per switch)
-                            │
-                            └──► REST API calls to each switch pod
-                                 PATCH /interfaces/{port}
-                                 { link_state: "up", neighbor: {...} }
+topology.yaml  ──►  controller container  ──►  REST API calls to each switch
+                                                PATCH /interfaces/{port}
+                                                { link_state: "up", neighbor: {...} }
 ```
 
 1. You define switches and links in `topology.yaml`.
-2. The **Topology Controller** (a K8s Job) reads the YAML and creates a Deployment + NodePort Service for each switch.
-3. Once all switch pods are ready, the controller logs into each switch and PATCHes the interface state on both ends of every link — setting `link_state: "up"` and recording the neighbor.
-4. Each switch is permanently reachable on `localhost:1888x` (REST) and `localhost:2288x` (SSH) — no port-forwarding needed.
+2. `docker compose up` starts one container per switch plus a one-shot **controller** container.
+3. The controller waits for all switches to pass their healthchecks, then logs into each switch and PATCHes both ends of every link — setting `link_state: "up"` and recording the neighbor.
+4. Each switch is reachable on `localhost:1888x` (REST) and `localhost:2288x` (SSH).
 
 ---
 
 ## Requirements
 
-- Docker
-- [kind](https://kind.sigs.k8s.io/) — `brew install kind`
-- kubectl — `brew install kubectl`
-- make
+- **Docker Desktop** (or Docker Engine + Compose plugin)
+- **make**
+
+That's it. No kind, no kubectl, no Kubernetes.
 
 ---
 
 ## Quick Start
 
 ```bash
+git clone https://github.com/xod442/aos-cx-lab
+cd aos-cx-lab
+
+# Generate a persistent SSH host key (one time)
+mkdir -p keys
+ssh-keygen -t rsa -b 2048 -f keys/ssh_host_rsa_key -N ""
+
 make all
 ```
 
-One command creates the cluster, builds images, loads them into kind, deploys everything, and wires the topology. Takes about 60 seconds.
+One command builds the images, starts all containers, waits for the topology to wire, and prints the controller log. Takes about 60 seconds.
 
 ### Step by step
 
 ```bash
-make cluster   # Create kind cluster with host port mappings
-make build     # Build sim + controller Docker images
-make load      # Load images into kind (no registry push needed)
-make apply     # Apply namespace, RBAC, configmap, and SSH host key secret
-make run       # Run the topology controller job
-make logs      # Stream controller output
+make build   # Build sim + controller Docker images
+make up      # Start containers and wire topology
+make logs    # Stream live logs from all containers
+make down    # Stop containers (keeps images)
+make clean   # Stop containers and remove images
+make reset   # Wipe switch state and re-wire (no rebuild)
+make ports   # Print the switch access table
 ```
 
-### Watch it wire up
+### What you'll see
 
 ```
-17:08:31  INFO  AOS-CX Lab Topology Controller starting
-17:08:31  INFO  Topology: 4 switches, 4 links
-17:08:31  INFO  Deploying switch pods...
-17:08:31  INFO  Created service: spine-1  (REST:30881 SSH:31881)
-17:08:31  INFO  Created service: spine-2  (REST:30882 SSH:31882)
-17:08:31  INFO  Created service: leaf-1   (REST:30883 SSH:31883)
-17:08:31  INFO  Created service: leaf-2   (REST:30884 SSH:31884)
-17:08:40  INFO  All switches ready.
-17:08:42  INFO  Wiring 4 links...
-17:08:42  INFO    Wired  spine-1:1/1/1  <-->  leaf-1:1/1/49
-17:08:42  INFO    Wired  spine-1:1/1/2  <-->  leaf-2:1/1/49
-17:08:42  INFO    Wired  spine-2:1/1/1  <-->  leaf-1:1/1/50
-17:08:42  INFO    Wired  spine-2:1/1/2  <-->  leaf-2:1/1/50
-17:08:42  INFO  Topology wired. Lab is up.
+15:27:40  INFO      AOS-CX Lab Topology Controller starting
+15:27:40  INFO      Topology: 4 switches, 4 links
+15:27:40  INFO      Waiting up to 60s for 4 switches...
+15:27:41  INFO        [ready] spine-1
+15:27:41  INFO        [ready] spine-2
+15:27:41  INFO        [ready] leaf-1
+15:27:41  INFO        [ready] leaf-2
+15:27:41  INFO      All switches ready.
+15:27:42  INFO      Wiring 4 links...
+15:27:42  INFO        Wired  spine-1:1/1/1  <-->  leaf-1:1/1/49
+15:27:42  INFO        Wired  spine-1:1/1/2  <-->  leaf-2:1/1/49
+15:27:42  INFO        Wired  spine-2:1/1/1  <-->  leaf-1:1/1/50
+15:27:42  INFO        Wired  spine-2:1/1/2  <-->  leaf-2:1/1/50
+15:27:42  INFO      Topology wired. Lab is up.
 ```
 
 ---
 
 ## Switch Endpoints
 
-Each switch is permanently exposed on localhost — no port-forwarding required.
+Each switch is exposed on localhost — no port-forwarding required.
 
-| Switch  | REST API              | SSH CLI                            | User  | Pass  |
-|---------|-----------------------|------------------------------------|-------|-------|
-| spine-1 | http://localhost:18881 | `ssh admin@localhost -p 22881`    | admin | admin |
-| spine-2 | http://localhost:18882 | `ssh admin@localhost -p 22882`    | admin | admin |
-| leaf-1  | http://localhost:18883 | `ssh admin@localhost -p 22883`    | admin | admin |
-| leaf-2  | http://localhost:18884 | `ssh admin@localhost -p 22884`    | admin | admin |
+| Switch  | REST API               | SSH CLI                            | User  | Pass  |
+|---------|------------------------|------------------------------------|-------|-------|
+| spine-1 | http://localhost:18881 | `ssh admin@localhost -p 22881`     | admin | admin |
+| spine-2 | http://localhost:18882 | `ssh admin@localhost -p 22882`     | admin | admin |
+| leaf-1  | http://localhost:18883 | `ssh admin@localhost -p 22883`     | admin | admin |
+| leaf-2  | http://localhost:18884 | `ssh admin@localhost -p 22884`     | admin | admin |
 
 ```bash
 make ports   # Print this table anytime
@@ -91,7 +99,7 @@ make ports   # Print this table anytime
 
 ## SSH CLI (Hands-on Practice)
 
-Each switch runs a full interactive AOS-CX CLI over SSH. Connect with:
+Each switch runs a full interactive AOS-CX CLI over SSH:
 
 ```bash
 ssh admin@localhost -p 22881
@@ -106,6 +114,7 @@ ssh admin@localhost -p 22881
 show version
 show system
 show interfaces [brief | <name>]
+show interface counters [<name> | detail | errors]
 show vlan [<id>]
 show lldp neighbors
 show running-config
@@ -114,6 +123,9 @@ show ip interface
 show ip route
 show bgp summary
 show bgp neighbors [<ip>]
+show ospf neighbor
+show ospf interface
+show ospf database
 ping <host>
 traceroute <host>
 write memory
@@ -132,29 +144,23 @@ ip route <prefix/len> <next-hop>
 no ip route <prefix/len> <next-hop>
 router bgp <asn>
 no router bgp
-end
-exit
-```
-
-**VLAN config mode** (`switch(config-vlan-N)#`)
-
-```
-name <vlan-name>
-exit
+router ospf <process-id>
+no router ospf
+end / exit
 ```
 
 **Interface config mode** (`switch(config-if)#`)
 
 ```
 description <text>
-shutdown
-no shutdown
+shutdown / no shutdown
 mtu <bytes>
 vlan access <id>
 ip address <addr>/<prefix-len>
 no ip address
-routing
-no routing
+routing / no routing
+ip ospf area <area-id>
+ip ospf cost <cost>
 exit
 ```
 
@@ -166,80 +172,25 @@ neighbor <ip> remote-as <asn>
 no neighbor <ip>
 network <prefix/len>
 no network <prefix/len>
-end
-exit
+end / exit
+```
+
+**OSPF config mode** (`switch(config-ospf)#`)
+
+```
+router-id <ip>
+passive-interface <port>
+redistribute connected
+end / exit
 ```
 
 Type `?` at any prompt for context-sensitive help.
 
-### Routing and BGP walkthrough
-
-Configure an IP address, static route, and BGP session on `spine-1`:
-
-```
-spine-1# configure terminal
-spine-1(config)# interface 1/1/1
-spine-1(config-if)# ip address 10.0.1.1/30
-spine-1(config-if)# exit
-
-spine-1(config)# ip route 0.0.0.0/0 10.0.1.2
-
-spine-1(config)# router bgp 65001
-spine-1(config-router)# bgp router-id 10.0.1.1
-spine-1(config-router)# neighbor 10.0.1.2 remote-as 65002
-spine-1(config-router)# network 10.0.1.0/30
-spine-1(config-router)# end
-
-spine-1# show ip route
-
-Codes: K - kernel, C - connected, S - static, B - BGP
-
-K    0.0.0.0/0 [0/0]
-C    10.0.1.0/30 is directly connected, 1/1/1
-S    0.0.0.0/0 via 10.0.1.2 [1/0]
-
-spine-1# show bgp summary
-
-BGP router identifier 10.0.1.1, local AS number 65001
-
-Neighbor         AS         MsgRcvd    MsgSent    Up/Down      State/PfxRcd
-------------------------------------------------------------------------
-10.0.1.2         65002      151        151        00:02:34     Established (4)
-```
-
-### LLDP neighbors
-
-The wired links are reflected in LLDP. From `spine-1`:
-
-```
-spine-1# show lldp neighbors
-
-Local Port       Neighbor             Remote Port      Capabilities
-------------------------------------------------------------------------
-1/1/1            leaf-1               1/1/49           B, R
-1/1/2            leaf-2               1/1/49           B, R
-```
-
-From `leaf-1`:
-
-```
-leaf-1# show lldp neighbors
-
-Local Port       Neighbor             Remote Port      Capabilities
-------------------------------------------------------------------------
-1/1/49           spine-1              1/1/1            B, R
-1/1/50           spine-2              1/1/1            B, R
-```
-
 ### Persistent SSH host key
 
-The SSH host key is stored in a Kubernetes Secret (`k8s/ssh-host-key-secret.yaml`) and mounted into every pod. The fingerprint never changes across rebuilds:
+The SSH host key lives in `keys/ssh_host_rsa_key` (gitignored, generated once with `ssh-keygen`). It's bind-mounted read-only into every switch container so the fingerprint never changes across `make reset` or `make all` rebuilds.
 
-```
-SHA256:Eb+iiSpJy0idSmEc39VHaD7E8EqeeGMDA72c0RAHpEM
-```
-
-If you do see a host key warning after a fresh `make all`, clear the old entries once:
+If you see a host key warning after a fresh setup, clear the old entries once:
 
 ```bash
 ssh-keygen -R '[localhost]:22881'
@@ -316,13 +267,14 @@ The default topology is a 2-spine / 2-leaf fabric:
         leaf-1              leaf-2
 ```
 
-Edit `topology.yaml` (and `k8s/topology-configmap.yaml`) to define your own:
+Edit `topology.yaml` to define your own:
 
 ```yaml
 switches:
   - name: spine-1
-    nodeport: 30881        # maps to hostPort 18881 via kind-config.yaml
-    ssh_nodeport: 31881    # maps to hostPort 22881
+  - name: spine-2
+  - name: leaf-1
+  - name: leaf-2
 
 links:
   - endpoints:
@@ -333,14 +285,13 @@ links:
 Each switch has ports `1/1/1` through `1/1/52` plus `mgmt`. All ports start `link_state: "down"`. The controller sets wired ports to `"up"` and populates `neighbor` on both ends.
 
 **To add more switches:**
-1. Add entries to `topology.yaml` and `k8s/topology-configmap.yaml`
-2. Add matching `extraPortMappings` to `kind-config.yaml`
-3. Run `make clean && make all` to rebuild
+1. Add the switch to `topology.yaml`
+2. Add a new service in `docker-compose.yaml` (copy an existing switch block, increment ports)
+3. Run `make clean && make all`
 
 **To rewire without rebuilding:**
-1. Update `k8s/topology-configmap.yaml`
-2. `kubectl apply -f k8s/topology-configmap.yaml`
-3. `make run`
+1. Update `topology.yaml`
+2. `make reset`
 
 ---
 
@@ -354,16 +305,14 @@ aos-cx-lab/
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── controller/
-│   ├── controller.py           # Reads topology, deploys pods, wires ports
+│   ├── controller.py           # Reads topology.yaml, waits for switches, wires ports
 │   ├── Dockerfile
 │   └── requirements.txt
-├── k8s/
-│   ├── namespace.yaml
-│   ├── controller-rbac.yaml
-│   ├── controller-job.yaml
-│   ├── topology-configmap.yaml
-│   └── ssh-host-key-secret.yaml  # Persistent SSH host key
-├── kind-config.yaml            # Cluster config with host port mappings
+├── labs/
+│   └── lab-guide.md            # Student lab guide
+├── keys/
+│   └── ssh_host_rsa_key        # Persistent SSH host key (gitignored, generate once)
+├── docker-compose.yaml         # All services: spine-1, spine-2, leaf-1, leaf-2, controller
 ├── topology.yaml               # Source of truth for lab topology
 ├── Makefile
 └── README.md
@@ -374,7 +323,8 @@ aos-cx-lab/
 ## Teardown
 
 ```bash
-make clean    # Deletes the entire kind cluster
+make down    # Stop containers, keep images (fast restart with make up)
+make clean   # Stop containers and remove images
 ```
 
 To rebuild from scratch:

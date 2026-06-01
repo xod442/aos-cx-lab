@@ -1,0 +1,98 @@
+services:
+
+  spine-1:
+    image: xod442/aos-cx-sim:latest
+    environment:
+      SWITCH_NAME: spine-1
+      SSH_PORT: "2222"
+    ports:
+      - "18881:80"
+      - "22881:2222"
+    volumes:
+      - ./keys/ssh_host_rsa_key:/etc/ssh/ssh_host_rsa_key:ro
+    networks:
+      - lab
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost/docs')\""]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+
+  spine-2:
+    image: xod442/aos-cx-sim:latest
+    environment:
+      SWITCH_NAME: spine-2
+      SSH_PORT: "2222"
+    ports:
+      - "18882:80"
+      - "22882:2222"
+    volumes:
+      - ./keys/ssh_host_rsa_key:/etc/ssh/ssh_host_rsa_key:ro
+    networks:
+      - lab
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost/docs')\""]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+
+  leaf-1:
+    image: xod442/aos-cx-sim:latest
+    environment:
+      SWITCH_NAME: leaf-1
+      SSH_PORT: "2222"
+    ports:
+      - "18883:80"
+      - "22883:2222"
+    volumes:
+      - ./keys/ssh_host_rsa_key:/etc/ssh/ssh_host_rsa_key:ro
+    networks:
+      - lab
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost/docs')\""]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+
+  leaf-2:
+    image: xod442/aos-cx-sim:latest
+    environment:
+      SWITCH_NAME: leaf-2
+      SSH_PORT: "2222"
+    ports:
+      - "18884:80"
+      - "22884:2222"
+    volumes:
+      - ./keys/ssh_host_rsa_key:/etc/ssh/ssh_host_rsa_key:ro
+    networks:
+      - lab
+    healthcheck:
+      test: ["CMD-SHELL", "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost/docs')\""]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+      start_period: 5s
+
+  controller:
+    image: xod442/aos-cx-controller:latest
+    depends_on:
+      spine-1:
+        condition: service_healthy
+      spine-2:
+        condition: service_healthy
+      leaf-1:
+        condition: service_healthy
+      leaf-2:
+        condition: service_healthy
+    volumes:
+      - ./topology.yaml:/app/topology.yaml:ro
+    networks:
+      - lab
+    restart: "no"
+
+networks:
+  lab:
+    driver: bridge
