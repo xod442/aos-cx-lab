@@ -3,8 +3,8 @@ Example: List all interfaces on an AOS-CX switch via REST API.
 
 Usage:
     python3 get_interfaces.py
-    python3 get_interfaces.py --host localhost:18882   # spine-2
-    python3 get_interfaces.py --host localhost:18883   # leaf-1
+    python3 get_interfaces.py --host localhost:18882   # aos-cx-2
+    python3 get_interfaces.py --host localhost:18883   # aos-cx-3
 """
 
 import argparse

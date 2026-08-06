@@ -6,29 +6,29 @@ metadata:
 data:
   topology.yaml: |
     switches:
-      - name: spine-1
+      - name: aos-cx-1
         nodeport: 30881
         ssh_nodeport: 31881
-      - name: spine-2
+      - name: aos-cx-2
         nodeport: 30882
         ssh_nodeport: 31882
-      - name: leaf-1
+      - name: aos-cx-3
         nodeport: 30883
         ssh_nodeport: 31883
-      - name: leaf-2
+      - name: aos-cx-4
         nodeport: 30884
         ssh_nodeport: 31884
 
     links:
       - endpoints:
-          - {switch: spine-1, port: "1/1/1"}
-          - {switch: leaf-1,  port: "1/1/49"}
+          - {switch: aos-cx-1, port: "1/1/1"}
+          - {switch: aos-cx-3,  port: "1/1/49"}
       - endpoints:
-          - {switch: spine-1, port: "1/1/2"}
-          - {switch: leaf-2,  port: "1/1/49"}
+          - {switch: aos-cx-1, port: "1/1/2"}
+          - {switch: aos-cx-4,  port: "1/1/49"}
       - endpoints:
-          - {switch: spine-2, port: "1/1/1"}
-          - {switch: leaf-1,  port: "1/1/50"}
+          - {switch: aos-cx-2, port: "1/1/1"}
+          - {switch: aos-cx-3,  port: "1/1/50"}
       - endpoints:
-          - {switch: spine-2, port: "1/1/2"}
-          - {switch: leaf-2,  port: "1/1/50"}
+          - {switch: aos-cx-2, port: "1/1/2"}
+          - {switch: aos-cx-4,  port: "1/1/50"}

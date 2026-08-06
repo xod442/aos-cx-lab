@@ -33,7 +33,7 @@ clean:
 
 # Wipe switch state and re-wire without rebuilding images
 reset:
-	docker compose restart spine-1 spine-2 leaf-1 leaf-2
+	docker compose restart aos-cx-1 aos-cx-2 aos-cx-3 aos-cx-4
 	@echo "Waiting for switches to restart..."
 	@sleep 8
 	docker compose restart controller
@@ -57,10 +57,10 @@ ports:
 	@echo "Switch endpoints:"
 	@echo "---------------------------------------------------------"
 	@echo "  Switch    REST API               SSH CLI"
-	@echo "  spine-1   localhost:18881         ssh admin@localhost -p 22881"
-	@echo "  spine-2   localhost:18882         ssh admin@localhost -p 22882"
-	@echo "  leaf-1    localhost:18883         ssh admin@localhost -p 22883"
-	@echo "  leaf-2    localhost:18884         ssh admin@localhost -p 22884"
+	@echo "  aos-cx-1   localhost:18881         ssh admin@localhost -p 22881"
+	@echo "  aos-cx-2   localhost:18882         ssh admin@localhost -p 22882"
+	@echo "  aos-cx-3    localhost:18883         ssh admin@localhost -p 22883"
+	@echo "  aos-cx-4    localhost:18884         ssh admin@localhost -p 22884"
 	@echo ""
 	@echo "  Credentials: admin / admin"
 	@echo ""

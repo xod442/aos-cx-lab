@@ -1,9 +1,9 @@
 services:
 
-  spine-1:
+  aos-cx-1:
     image: xod442/aos-cx-sim:latest
     environment:
-      SWITCH_NAME: spine-1
+      SWITCH_NAME: aos-cx-1
       SSH_PORT: "2222"
     ports:
       - "18881:80"
@@ -19,10 +19,10 @@ services:
       retries: 15
       start_period: 5s
 
-  spine-2:
+  aos-cx-2:
     image: xod442/aos-cx-sim:latest
     environment:
-      SWITCH_NAME: spine-2
+      SWITCH_NAME: aos-cx-2
       SSH_PORT: "2222"
     ports:
       - "18882:80"
@@ -38,10 +38,10 @@ services:
       retries: 15
       start_period: 5s
 
-  leaf-1:
+  aos-cx-3:
     image: xod442/aos-cx-sim:latest
     environment:
-      SWITCH_NAME: leaf-1
+      SWITCH_NAME: aos-cx-3
       SSH_PORT: "2222"
     ports:
       - "18883:80"
@@ -57,10 +57,10 @@ services:
       retries: 15
       start_period: 5s
 
-  leaf-2:
+  aos-cx-4:
     image: xod442/aos-cx-sim:latest
     environment:
-      SWITCH_NAME: leaf-2
+      SWITCH_NAME: aos-cx-4
       SSH_PORT: "2222"
     ports:
       - "18884:80"
@@ -79,13 +79,13 @@ services:
   controller:
     image: xod442/aos-cx-controller:latest
     depends_on:
-      spine-1:
+      aos-cx-1:
         condition: service_healthy
-      spine-2:
+      aos-cx-2:
         condition: service_healthy
-      leaf-1:
+      aos-cx-3:
         condition: service_healthy
-      leaf-2:
+      aos-cx-4:
         condition: service_healthy
     volumes:
       - ./topology.yaml:/app/topology.yaml:ro

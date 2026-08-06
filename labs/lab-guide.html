@@ -353,7 +353,7 @@
 
 <header>
   <div class="logo">AOS-CX Virtual Lab</div>
-  <div class="tagline">2-Spine / 2-Leaf Fabric on Docker</div>
+  <div class="tagline">Four AOS-CX Switches on Docker</div>
   <div class="badge">Student Guide</div>
 </header>
 
@@ -368,7 +368,7 @@
 
   <div class="nav-section">Labs</div>
   <a href="#lab1" class="lab-link">Lab 1 — CLI Navigation</a>
-  <a href="#lab1-1">1.1 Connect to spine-1</a>
+  <a href="#lab1-1">1.1 Connect to aos-cx-1</a>
   <a href="#lab1-2">1.2 CLI modes</a>
   <a href="#lab1-3">1.3 Version &amp; system</a>
   <a href="#lab1-4">1.4 Interfaces</a>
@@ -381,34 +381,34 @@
   <a href="#lab2-1">2.1 Create VLANs</a>
   <a href="#lab2-2">2.2 Access ports</a>
   <a href="#lab2-3">2.3 Verify</a>
-  <a href="#lab2-4">2.4 Repeat on leaf-2</a>
+  <a href="#lab2-4">2.4 Repeat on aos-cx-4</a>
   <a href="#lab2-5">2.5 Save config</a>
 
   <a href="#lab3" class="lab-link">Lab 3 — Static Routing</a>
-  <a href="#lab3-1">3.1 spine-1</a>
-  <a href="#lab3-2">3.2 spine-2</a>
-  <a href="#lab3-3">3.3 leaf-1</a>
-  <a href="#lab3-4">3.4 leaf-2</a>
+  <a href="#lab3-1">3.1 aos-cx-1</a>
+  <a href="#lab3-2">3.2 aos-cx-2</a>
+  <a href="#lab3-3">3.3 aos-cx-3</a>
+  <a href="#lab3-4">3.4 aos-cx-4</a>
   <a href="#lab3-5">3.5 Verify routing</a>
   <a href="#lab3-6">3.6 Ping &amp; traceroute</a>
   <a href="#lab3-7">3.7 Shutdown simulation</a>
-  <a href="#lab3-8">3.8 Static on spines</a>
+  <a href="#lab3-8">3.8 Static on upstream</a>
 
   <a href="#lab4" class="lab-link">Lab 4 — BGP</a>
-  <a href="#lab4-1">4.1 spine-1 BGP</a>
-  <a href="#lab4-2">4.2 spine-2 BGP</a>
-  <a href="#lab4-3">4.3 leaf-1 BGP</a>
-  <a href="#lab4-4">4.4 leaf-2 BGP</a>
+  <a href="#lab4-1">4.1 aos-cx-1 BGP</a>
+  <a href="#lab4-2">4.2 aos-cx-2 BGP</a>
+  <a href="#lab4-3">4.3 aos-cx-3 BGP</a>
+  <a href="#lab4-4">4.4 aos-cx-4 BGP</a>
   <a href="#lab4-5">4.5 Verify sessions</a>
   <a href="#lab4-6">4.6 Route exchange</a>
   <a href="#lab4-7">4.7 Remove statics</a>
   <a href="#lab4-9">4.9 REST API</a>
 
   <a href="#lab5" class="lab-link">Lab 5 — OSPF</a>
-  <a href="#lab5-1">5.1 spine-1 OSPF</a>
-  <a href="#lab5-2">5.2 spine-2 OSPF</a>
-  <a href="#lab5-3">5.3 leaf-1 OSPF</a>
-  <a href="#lab5-4">5.4 leaf-2 OSPF</a>
+  <a href="#lab5-1">5.1 aos-cx-1 OSPF</a>
+  <a href="#lab5-2">5.2 aos-cx-2 OSPF</a>
+  <a href="#lab5-3">5.3 aos-cx-3 OSPF</a>
+  <a href="#lab5-4">5.4 aos-cx-4 OSPF</a>
   <a href="#lab5-5">5.5 Verify process</a>
   <a href="#lab5-6">5.6 Verify neighbors</a>
   <a href="#lab5-7">5.7 Interface detail</a>
@@ -428,15 +428,15 @@
 <!-- Overview -->
 <section id="overview">
   <h1>AOS-CX Virtual Lab Guide</h1>
-  <p>Five hands-on labs using a virtual 2-spine / 2-leaf network fabric. Each switch runs a full AOS-CX CLI over SSH. No physical hardware required — only Docker.</p>
+  <p>Five hands-on labs using a virtual fabric of four AOS-CX switches — aos-cx-1 and aos-cx-2 (the upstream pair) uplinked to aos-cx-3 and aos-cx-4 (the downstream pair). Each switch runs a full AOS-CX CLI over SSH. No physical hardware required — only Docker.</p>
 
   <h3 id="topology">Lab Topology</h3>
   <div class="topology">
-<span style="color:var(--accent)">spine-1</span> (AS 65001)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--accent)">spine-2</span> (AS 65002)
+<span style="color:var(--accent)">aos-cx-1</span> (AS 65001)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--accent)">aos-cx-2</span> (AS 65002)
 1/1/1 &nbsp;&nbsp;&nbsp; 1/1/2 &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 1/1/1 &nbsp;&nbsp;&nbsp; 1/1/2
   |&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;|
 1/1/49&nbsp;&nbsp; 1/1/49&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 1/1/50&nbsp;&nbsp; 1/1/50
-<span style="color:var(--green)">leaf-1</span> (AS 65101)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--green)">leaf-2</span> (AS 65102)
+<span style="color:var(--green)">aos-cx-3</span> (AS 65101)&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:var(--green)">aos-cx-4</span> (AS 65102)
   </div>
 
   <h3 id="access">Switch Access</h3>
@@ -445,10 +445,10 @@
       <tr><th>Switch</th><th>SSH</th><th>REST API</th><th>Credentials</th></tr>
     </thead>
     <tbody>
-      <tr><td>spine-1</td><td><code>ssh admin@localhost -p 22881</code></td><td><a href="http://localhost:18881" style="color:var(--accent)">localhost:18881</a></td><td>admin / admin</td></tr>
-      <tr><td>spine-2</td><td><code>ssh admin@localhost -p 22882</code></td><td><a href="http://localhost:18882" style="color:var(--accent)">localhost:18882</a></td><td>admin / admin</td></tr>
-      <tr><td>leaf-1</td><td><code>ssh admin@localhost -p 22883</code></td><td><a href="http://localhost:18883" style="color:var(--accent)">localhost:18883</a></td><td>admin / admin</td></tr>
-      <tr><td>leaf-2</td><td><code>ssh admin@localhost -p 22884</code></td><td><a href="http://localhost:18884" style="color:var(--accent)">localhost:18884</a></td><td>admin / admin</td></tr>
+      <tr><td>aos-cx-1</td><td><code>ssh admin@localhost -p 22881</code></td><td><a href="http://localhost:18881" style="color:var(--accent)">localhost:18881</a></td><td>admin / admin</td></tr>
+      <tr><td>aos-cx-2</td><td><code>ssh admin@localhost -p 22882</code></td><td><a href="http://localhost:18882" style="color:var(--accent)">localhost:18882</a></td><td>admin / admin</td></tr>
+      <tr><td>aos-cx-3</td><td><code>ssh admin@localhost -p 22883</code></td><td><a href="http://localhost:18883" style="color:var(--accent)">localhost:18883</a></td><td>admin / admin</td></tr>
+      <tr><td>aos-cx-4</td><td><code>ssh admin@localhost -p 22884</code></td><td><a href="http://localhost:18884" style="color:var(--accent)">localhost:18884</a></td><td>admin / admin</td></tr>
     </tbody>
   </table>
 
@@ -466,25 +466,25 @@
     <h2>Lab 1 — CLI Navigation and Topology Discovery</h2>
     <div class="lab-meta">
       <span>⏱ ~20 minutes</span>
-      <span class="pill">spine-1</span>
-      <span class="pill">leaf-1</span>
+      <span class="pill">aos-cx-1</span>
+      <span class="pill">aos-cx-3</span>
     </div>
   </div>
   <p><strong>Objective:</strong> Get comfortable with AOS-CX CLI modes and understand the lab topology by exploring what the switches already know about their neighbors.</p>
 
-  <h3 id="lab1-1">1.1 Connect to spine-1</h3>
+  <h3 id="lab1-1">1.1 Connect to aos-cx-1</h3>
   <pre><code><span class="c-bash">ssh admin@localhost -p 22881</span>
 <span class="c-comment"># Password: admin</span></code></pre>
   <p>You land at the EXEC prompt:</p>
-  <pre><code><span class="c-prompt">spine-1#</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-1#</span></code></pre>
 
   <h3 id="lab1-2">1.2 Explore CLI modes</h3>
   <p>AOS-CX has three main CLI modes. Practice moving between them:</p>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">configure terminal</span>
-<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">interface 1/1/1</span>
-<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">exit</span>
-<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">end</span>
-<span class="c-prompt">spine-1#</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">configure terminal</span>
+<span class="c-prompt">aos-cx-1(config)#</span> <span class="c-cmd">interface 1/1/1</span>
+<span class="c-prompt">aos-cx-1(config-if)#</span> <span class="c-cmd">exit</span>
+<span class="c-prompt">aos-cx-1(config)#</span> <span class="c-cmd">end</span>
+<span class="c-prompt">aos-cx-1#</span></code></pre>
 
   <table>
     <thead><tr><th>Mode</th><th>Prompt</th><th>Purpose</th></tr></thead>
@@ -498,34 +498,34 @@
   <p>Type <code>?</code> at any prompt to see available commands.</p>
 
   <h3 id="lab1-3">1.3 Check software version and system status</h3>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show version</span>
-<span class="c-prompt">spine-1#</span> <span class="c-cmd">show system</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show version</span>
+<span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show system</span></code></pre>
   <p>Note the platform name, OS version, and uptime.</p>
 
   <h3 id="lab1-4">1.4 Explore the interfaces</h3>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show interfaces brief</span></code></pre>
-  <p>You should see 52 data ports plus <code>mgmt</code>. Most ports show <code>link_state: down</code>. Find the two ports that are <strong>up</strong> — these are the wired uplinks to the leaf switches.</p>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show interfaces 1/1/1</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show interfaces brief</span></code></pre>
+  <p>You should see 52 data ports plus <code>mgmt</code>. Most ports show <code>link_state: down</code>. Find the two ports that are <strong>up</strong> — these are the wired uplinks to the downstream switches (aos-cx-3 and aos-cx-4).</p>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show interfaces 1/1/1</span></code></pre>
 
   <h3 id="lab1-5">1.5 Discover the topology with LLDP</h3>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show lldp neighbors</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show lldp neighbors</span></code></pre>
   <p>Expected output:</p>
   <pre><code>Local Port       Neighbor             Remote Port      Capabilities
 ------------------------------------------------------------------------
-1/1/1            leaf-1               1/1/49           B, R
-1/1/2            leaf-2               1/1/49           B, R</code></pre>
+1/1/1            aos-cx-3               1/1/49           B, R
+1/1/2            aos-cx-4               1/1/49           B, R</code></pre>
 
-  <p>Connect to <code>leaf-1</code> in a second terminal and run the same command:</p>
+  <p>Connect to <code>aos-cx-3</code> in a second terminal and run the same command:</p>
   <pre><code><span class="c-bash">ssh admin@localhost -p 22883</span></code></pre>
-  <pre><code><span class="c-prompt">leaf-1#</span> <span class="c-cmd">show lldp neighbors</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-3#</span> <span class="c-cmd">show lldp neighbors</span></code></pre>
   <p>Expected output:</p>
   <pre><code>Local Port       Neighbor             Remote Port      Capabilities
 ------------------------------------------------------------------------
-1/1/49           spine-1              1/1/1            B, R
-1/1/50           spine-2              1/1/1            B, R</code></pre>
+1/1/49           aos-cx-1              1/1/1            B, R
+1/1/50           aos-cx-2              1/1/1            B, R</code></pre>
 
   <h3 id="lab1-6">1.6 Check the pre-loaded VLANs</h3>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show vlan</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show vlan</span></code></pre>
   <table>
     <thead><tr><th>ID</th><th>Name</th><th>Purpose</th></tr></thead>
     <tbody>
@@ -537,19 +537,19 @@
   </table>
 
   <h3 id="lab1-7">1.7 View the running configuration</h3>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show running-config</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show running-config</span></code></pre>
   <p>Notice the configuration is currently minimal — just VLANs and interface definitions.</p>
 
   <h3 id="lab1-8">1.8 Check interface traffic counters</h3>
   <p>Even with no user traffic, the wired uplinks carry control-plane packets. Check the counters:</p>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show interfaces counters</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show interfaces counters</span></code></pre>
   <p>Ports <code>1/1/1</code> and <code>1/1/2</code> show non-zero packet and byte counts that grow each time you run the command. All other ports show zeros.</p>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show interfaces counters 1/1/1</span>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show interfaces counters 1/1/1</span>
 
-<span class="c-prompt">spine-1#</span> <span class="c-cmd">show interfaces counters errors</span></code></pre>
+<span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show interfaces counters errors</span></code></pre>
   <p>In a healthy fabric, errors and drops should all be zero.</p>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">clear interface counters</span>
-<span class="c-prompt">spine-1#</span> <span class="c-cmd">show interfaces counters 1/1/1</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">clear interface counters</span>
+<span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show interfaces counters 1/1/1</span></code></pre>
 
   <div class="lab-complete">Lab 1 complete. You can navigate CLI modes, read interface and LLDP state, check traffic counters, and understand the physical topology.</div>
 </section>
@@ -562,69 +562,69 @@
     <h2>Lab 2 — VLAN Configuration</h2>
     <div class="lab-meta">
       <span>⏱ ~25 minutes</span>
-      <span class="pill">leaf-1</span>
-      <span class="pill">leaf-2</span>
+      <span class="pill">aos-cx-3</span>
+      <span class="pill">aos-cx-4</span>
     </div>
   </div>
   <p><strong>Objective:</strong> Create VLANs, name them, and assign access ports. Verify the configuration persists and shows correctly.</p>
-  <p>In a spine-leaf fabric, leaf switches connect to end hosts. Access ports carry a single VLAN (untagged). In this lab you will create two new VLANs on both leaf switches and assign access ports to them.</p>
+  <p>The downstream switches (aos-cx-3 and aos-cx-4) connect to end hosts. Access ports carry a single VLAN (untagged). In this lab you will create two new VLANs on both downstream switches and assign access ports to them.</p>
 
-  <h3 id="lab2-1">2.1 Create VLANs on leaf-1</h3>
+  <h3 id="lab2-1">2.1 Create VLANs on aos-cx-3</h3>
   <pre><code><span class="c-bash">ssh admin@localhost -p 22883</span></code></pre>
-  <pre><code><span class="c-prompt">leaf-1#</span> <span class="c-cmd">configure terminal</span>
-<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">vlan 200</span>
-<span class="c-prompt">leaf-1(config-vlan-200)#</span> <span class="c-cmd">name ENGINEERING</span>
-<span class="c-prompt">leaf-1(config-vlan-200)#</span> <span class="c-cmd">exit</span>
+  <pre><code><span class="c-prompt">aos-cx-3#</span> <span class="c-cmd">configure terminal</span>
+<span class="c-prompt">aos-cx-3(config)#</span> <span class="c-cmd">vlan 200</span>
+<span class="c-prompt">aos-cx-3(config-vlan-200)#</span> <span class="c-cmd">name ENGINEERING</span>
+<span class="c-prompt">aos-cx-3(config-vlan-200)#</span> <span class="c-cmd">exit</span>
 
-<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">vlan 300</span>
-<span class="c-prompt">leaf-1(config-vlan-300)#</span> <span class="c-cmd">name GUEST_WIFI</span>
-<span class="c-prompt">leaf-1(config-vlan-300)#</span> <span class="c-cmd">exit</span></code></pre>
+<span class="c-prompt">aos-cx-3(config)#</span> <span class="c-cmd">vlan 300</span>
+<span class="c-prompt">aos-cx-3(config-vlan-300)#</span> <span class="c-cmd">name GUEST_WIFI</span>
+<span class="c-prompt">aos-cx-3(config-vlan-300)#</span> <span class="c-cmd">exit</span></code></pre>
 
   <h3 id="lab2-2">2.2 Assign access ports</h3>
   <p>Put ports 1/1/1 and 1/1/2 in VLAN 200 (Engineering):</p>
-  <pre><code><span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">interface 1/1/1</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">description Engineering-PC-1</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">vlan access 200</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">exit</span>
+  <pre><code><span class="c-prompt">aos-cx-3(config)#</span> <span class="c-cmd">interface 1/1/1</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">description Engineering-PC-1</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">vlan access 200</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">exit</span>
 
-<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">interface 1/1/2</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">description Engineering-PC-2</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">vlan access 200</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">exit</span></code></pre>
+<span class="c-prompt">aos-cx-3(config)#</span> <span class="c-cmd">interface 1/1/2</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">description Engineering-PC-2</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">vlan access 200</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">exit</span></code></pre>
 
   <p>Put ports 1/1/5 and 1/1/6 in VLAN 300 (Guest WiFi):</p>
-  <pre><code><span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">interface 1/1/5</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">description Guest-AP-1</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">vlan access 300</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">exit</span>
+  <pre><code><span class="c-prompt">aos-cx-3(config)#</span> <span class="c-cmd">interface 1/1/5</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">description Guest-AP-1</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">vlan access 300</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">exit</span>
 
-<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">interface 1/1/6</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">description Guest-AP-2</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">vlan access 300</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">exit</span>
+<span class="c-prompt">aos-cx-3(config)#</span> <span class="c-cmd">interface 1/1/6</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">description Guest-AP-2</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">vlan access 300</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">exit</span>
 
-<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">end</span></code></pre>
+<span class="c-prompt">aos-cx-3(config)#</span> <span class="c-cmd">end</span></code></pre>
 
   <h3 id="lab2-3">2.3 Verify</h3>
-  <pre><code><span class="c-prompt">leaf-1#</span> <span class="c-cmd">show vlan</span>
-<span class="c-prompt">leaf-1#</span> <span class="c-cmd">show interfaces 1/1/1</span>
-<span class="c-prompt">leaf-1#</span> <span class="c-cmd">show interfaces 1/1/5</span>
-<span class="c-prompt">leaf-1#</span> <span class="c-cmd">show running-config</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-3#</span> <span class="c-cmd">show vlan</span>
+<span class="c-prompt">aos-cx-3#</span> <span class="c-cmd">show interfaces 1/1/1</span>
+<span class="c-prompt">aos-cx-3#</span> <span class="c-cmd">show interfaces 1/1/5</span>
+<span class="c-prompt">aos-cx-3#</span> <span class="c-cmd">show running-config</span></code></pre>
 
-  <h3 id="lab2-4">2.4 Repeat on leaf-2</h3>
+  <h3 id="lab2-4">2.4 Repeat on aos-cx-4</h3>
   <pre><code><span class="c-bash">ssh admin@localhost -p 22884</span></code></pre>
-  <pre><code><span class="c-prompt">leaf-2#</span> <span class="c-cmd">configure terminal</span>
-<span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">vlan 200</span>
-<span class="c-prompt">leaf-2(config-vlan-200)#</span> <span class="c-cmd">name ENGINEERING</span>
-<span class="c-prompt">leaf-2(config-vlan-200)#</span> <span class="c-cmd">exit</span>
-<span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">vlan 300</span>
-<span class="c-prompt">leaf-2(config-vlan-300)#</span> <span class="c-cmd">name GUEST_WIFI</span>
-<span class="c-prompt">leaf-2(config-vlan-300)#</span> <span class="c-cmd">exit</span>
-<span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">end</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-4#</span> <span class="c-cmd">configure terminal</span>
+<span class="c-prompt">aos-cx-4(config)#</span> <span class="c-cmd">vlan 200</span>
+<span class="c-prompt">aos-cx-4(config-vlan-200)#</span> <span class="c-cmd">name ENGINEERING</span>
+<span class="c-prompt">aos-cx-4(config-vlan-200)#</span> <span class="c-cmd">exit</span>
+<span class="c-prompt">aos-cx-4(config)#</span> <span class="c-cmd">vlan 300</span>
+<span class="c-prompt">aos-cx-4(config-vlan-300)#</span> <span class="c-cmd">name GUEST_WIFI</span>
+<span class="c-prompt">aos-cx-4(config-vlan-300)#</span> <span class="c-cmd">exit</span>
+<span class="c-prompt">aos-cx-4(config)#</span> <span class="c-cmd">end</span></code></pre>
 
   <h3 id="lab2-5">2.5 Save the configuration</h3>
-  <pre><code><span class="c-prompt">leaf-1#</span> <span class="c-cmd">write memory</span>
-<span class="c-prompt">leaf-2#</span> <span class="c-cmd">write memory</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-3#</span> <span class="c-cmd">write memory</span>
+<span class="c-prompt">aos-cx-4#</span> <span class="c-cmd">write memory</span></code></pre>
 
   <div class="challenge">
     <span class="callout-label">Challenge</span>
@@ -643,10 +643,10 @@
     <h2>Lab 3 — Layer 3 Interfaces and Static Routing</h2>
     <div class="lab-meta">
       <span>⏱ ~30 minutes</span>
-      <span class="pill">spine-1</span>
-      <span class="pill">spine-2</span>
-      <span class="pill">leaf-1</span>
-      <span class="pill">leaf-2</span>
+      <span class="pill">aos-cx-1</span>
+      <span class="pill">aos-cx-2</span>
+      <span class="pill">aos-cx-3</span>
+      <span class="pill">aos-cx-4</span>
     </div>
   </div>
   <p><strong>Objective:</strong> Assign IP addresses to uplink interfaces, configure static routes, verify the routing table, and simulate a link failure.</p>
@@ -655,77 +655,77 @@
   <table>
     <thead><tr><th>Link</th><th>Interface</th><th>IP Address</th></tr></thead>
     <tbody>
-      <tr><td>spine-1 → leaf-1</td><td>spine-1: 1/1/1</td><td>10.0.1.1/30</td></tr>
-      <tr><td>spine-1 → leaf-1</td><td>leaf-1: 1/1/49</td><td>10.0.1.2/30</td></tr>
-      <tr><td>spine-1 → leaf-2</td><td>spine-1: 1/1/2</td><td>10.0.2.1/30</td></tr>
-      <tr><td>spine-1 → leaf-2</td><td>leaf-2: 1/1/49</td><td>10.0.2.2/30</td></tr>
-      <tr><td>spine-2 → leaf-1</td><td>spine-2: 1/1/1</td><td>10.0.3.1/30</td></tr>
-      <tr><td>spine-2 → leaf-1</td><td>leaf-1: 1/1/50</td><td>10.0.3.2/30</td></tr>
-      <tr><td>spine-2 → leaf-2</td><td>spine-2: 1/1/2</td><td>10.0.4.1/30</td></tr>
-      <tr><td>spine-2 → leaf-2</td><td>leaf-2: 1/1/50</td><td>10.0.4.2/30</td></tr>
+      <tr><td>aos-cx-1 → aos-cx-3</td><td>aos-cx-1: 1/1/1</td><td>10.0.1.1/30</td></tr>
+      <tr><td>aos-cx-1 → aos-cx-3</td><td>aos-cx-3: 1/1/49</td><td>10.0.1.2/30</td></tr>
+      <tr><td>aos-cx-1 → aos-cx-4</td><td>aos-cx-1: 1/1/2</td><td>10.0.2.1/30</td></tr>
+      <tr><td>aos-cx-1 → aos-cx-4</td><td>aos-cx-4: 1/1/49</td><td>10.0.2.2/30</td></tr>
+      <tr><td>aos-cx-2 → aos-cx-3</td><td>aos-cx-2: 1/1/1</td><td>10.0.3.1/30</td></tr>
+      <tr><td>aos-cx-2 → aos-cx-3</td><td>aos-cx-3: 1/1/50</td><td>10.0.3.2/30</td></tr>
+      <tr><td>aos-cx-2 → aos-cx-4</td><td>aos-cx-2: 1/1/2</td><td>10.0.4.1/30</td></tr>
+      <tr><td>aos-cx-2 → aos-cx-4</td><td>aos-cx-4: 1/1/50</td><td>10.0.4.2/30</td></tr>
     </tbody>
   </table>
 
-  <h3 id="lab3-1">3.1 Configure spine-1</h3>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">configure terminal</span>
+  <h3 id="lab3-1">3.1 Configure aos-cx-1</h3>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">configure terminal</span>
 
-<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">interface 1/1/1</span>
-<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">ip address 10.0.1.1/30</span>
-<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">exit</span>
+<span class="c-prompt">aos-cx-1(config)#</span> <span class="c-cmd">interface 1/1/1</span>
+<span class="c-prompt">aos-cx-1(config-if)#</span> <span class="c-cmd">ip address 10.0.1.1/30</span>
+<span class="c-prompt">aos-cx-1(config-if)#</span> <span class="c-cmd">exit</span>
 
-<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">interface 1/1/2</span>
-<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">ip address 10.0.2.1/30</span>
-<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">exit</span>
+<span class="c-prompt">aos-cx-1(config)#</span> <span class="c-cmd">interface 1/1/2</span>
+<span class="c-prompt">aos-cx-1(config-if)#</span> <span class="c-cmd">ip address 10.0.2.1/30</span>
+<span class="c-prompt">aos-cx-1(config-if)#</span> <span class="c-cmd">exit</span>
 
-<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">end</span></code></pre>
+<span class="c-prompt">aos-cx-1(config)#</span> <span class="c-cmd">end</span></code></pre>
 
-  <h3 id="lab3-2">3.2 Configure spine-2</h3>
-  <pre><code><span class="c-prompt">spine-2#</span> <span class="c-cmd">configure terminal</span>
+  <h3 id="lab3-2">3.2 Configure aos-cx-2</h3>
+  <pre><code><span class="c-prompt">aos-cx-2#</span> <span class="c-cmd">configure terminal</span>
 
-<span class="c-prompt">spine-2(config)#</span> <span class="c-cmd">interface 1/1/1</span>
-<span class="c-prompt">spine-2(config-if)#</span> <span class="c-cmd">ip address 10.0.3.1/30</span>
-<span class="c-prompt">spine-2(config-if)#</span> <span class="c-cmd">exit</span>
+<span class="c-prompt">aos-cx-2(config)#</span> <span class="c-cmd">interface 1/1/1</span>
+<span class="c-prompt">aos-cx-2(config-if)#</span> <span class="c-cmd">ip address 10.0.3.1/30</span>
+<span class="c-prompt">aos-cx-2(config-if)#</span> <span class="c-cmd">exit</span>
 
-<span class="c-prompt">spine-2(config)#</span> <span class="c-cmd">interface 1/1/2</span>
-<span class="c-prompt">spine-2(config-if)#</span> <span class="c-cmd">ip address 10.0.4.1/30</span>
-<span class="c-prompt">spine-2(config-if)#</span> <span class="c-cmd">exit</span>
+<span class="c-prompt">aos-cx-2(config)#</span> <span class="c-cmd">interface 1/1/2</span>
+<span class="c-prompt">aos-cx-2(config-if)#</span> <span class="c-cmd">ip address 10.0.4.1/30</span>
+<span class="c-prompt">aos-cx-2(config-if)#</span> <span class="c-cmd">exit</span>
 
-<span class="c-prompt">spine-2(config)#</span> <span class="c-cmd">end</span></code></pre>
+<span class="c-prompt">aos-cx-2(config)#</span> <span class="c-cmd">end</span></code></pre>
 
-  <h3 id="lab3-3">3.3 Configure leaf-1</h3>
-  <pre><code><span class="c-prompt">leaf-1#</span> <span class="c-cmd">configure terminal</span>
+  <h3 id="lab3-3">3.3 Configure aos-cx-3</h3>
+  <pre><code><span class="c-prompt">aos-cx-3#</span> <span class="c-cmd">configure terminal</span>
 
-<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">interface 1/1/49</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">ip address 10.0.1.2/30</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">exit</span>
+<span class="c-prompt">aos-cx-3(config)#</span> <span class="c-cmd">interface 1/1/49</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">ip address 10.0.1.2/30</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">exit</span>
 
-<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">interface 1/1/50</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">ip address 10.0.3.2/30</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">exit</span>
+<span class="c-prompt">aos-cx-3(config)#</span> <span class="c-cmd">interface 1/1/50</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">ip address 10.0.3.2/30</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">exit</span>
 
-<span class="c-comment"># Default route via spine-1</span>
-<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">ip route 0.0.0.0/0 10.0.1.1</span>
+<span class="c-comment"># Default route via aos-cx-1</span>
+<span class="c-prompt">aos-cx-3(config)#</span> <span class="c-cmd">ip route 0.0.0.0/0 10.0.1.1</span>
 
-<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">end</span></code></pre>
+<span class="c-prompt">aos-cx-3(config)#</span> <span class="c-cmd">end</span></code></pre>
 
-  <h3 id="lab3-4">3.4 Configure leaf-2</h3>
-  <pre><code><span class="c-prompt">leaf-2#</span> <span class="c-cmd">configure terminal</span>
+  <h3 id="lab3-4">3.4 Configure aos-cx-4</h3>
+  <pre><code><span class="c-prompt">aos-cx-4#</span> <span class="c-cmd">configure terminal</span>
 
-<span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">interface 1/1/49</span>
-<span class="c-prompt">leaf-2(config-if)#</span> <span class="c-cmd">ip address 10.0.2.2/30</span>
-<span class="c-prompt">leaf-2(config-if)#</span> <span class="c-cmd">exit</span>
+<span class="c-prompt">aos-cx-4(config)#</span> <span class="c-cmd">interface 1/1/49</span>
+<span class="c-prompt">aos-cx-4(config-if)#</span> <span class="c-cmd">ip address 10.0.2.2/30</span>
+<span class="c-prompt">aos-cx-4(config-if)#</span> <span class="c-cmd">exit</span>
 
-<span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">interface 1/1/50</span>
-<span class="c-prompt">leaf-2(config-if)#</span> <span class="c-cmd">ip address 10.0.4.2/30</span>
-<span class="c-prompt">leaf-2(config-if)#</span> <span class="c-cmd">exit</span>
+<span class="c-prompt">aos-cx-4(config)#</span> <span class="c-cmd">interface 1/1/50</span>
+<span class="c-prompt">aos-cx-4(config-if)#</span> <span class="c-cmd">ip address 10.0.4.2/30</span>
+<span class="c-prompt">aos-cx-4(config-if)#</span> <span class="c-cmd">exit</span>
 
-<span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">ip route 0.0.0.0/0 10.0.2.1</span>
-<span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">end</span></code></pre>
+<span class="c-prompt">aos-cx-4(config)#</span> <span class="c-cmd">ip route 0.0.0.0/0 10.0.2.1</span>
+<span class="c-prompt">aos-cx-4(config)#</span> <span class="c-cmd">end</span></code></pre>
 
   <h3 id="lab3-5">3.5 Verify the routing tables</h3>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show ip route</span>
-<span class="c-prompt">leaf-1#</span>  <span class="c-cmd">show ip route</span></code></pre>
-  <p>On <code>leaf-1</code> you should see:</p>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show ip route</span>
+<span class="c-prompt">aos-cx-3#</span>  <span class="c-cmd">show ip route</span></code></pre>
+  <p>On <code>aos-cx-3</code> you should see:</p>
   <pre><code>Codes: K - kernel, C - connected, S - static, B - BGP
 
 K    0.0.0.0/0 [0/0]
@@ -734,40 +734,40 @@ C    10.0.3.0/30 is directly connected, 1/1/50
 S    0.0.0.0/0 via 10.0.1.1 [1/0]</code></pre>
 
   <h3 id="lab3-6">3.6 Test with ping and traceroute</h3>
-  <pre><code><span class="c-prompt">leaf-1#</span> <span class="c-cmd">ping 10.0.1.1</span>
-<span class="c-prompt">leaf-1#</span> <span class="c-cmd">ping 10.0.3.1</span>
-<span class="c-prompt">leaf-1#</span> <span class="c-cmd">traceroute 10.0.4.1</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-3#</span> <span class="c-cmd">ping 10.0.1.1</span>
+<span class="c-prompt">aos-cx-3#</span> <span class="c-cmd">ping 10.0.3.1</span>
+<span class="c-prompt">aos-cx-3#</span> <span class="c-cmd">traceroute 10.0.4.1</span></code></pre>
 
   <h3 id="lab3-7">3.7 Simulate a link failure with shutdown</h3>
-  <p>Shut down the spine-1 uplink toward leaf-1 and observe the topology change:</p>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">configure terminal</span>
-<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">interface 1/1/1</span>
-<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">shutdown</span>
-<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">end</span></code></pre>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show lldp neighbors</span>
-<span class="c-prompt">spine-1#</span> <span class="c-cmd">show interfaces counters</span>
-<span class="c-prompt">spine-1#</span> <span class="c-cmd">show ip route</span></code></pre>
-  <p>Expected: <code>leaf-1</code> disappears from LLDP. Port <code>1/1/1</code> shows zero counters.</p>
+  <p>Shut down the aos-cx-1 uplink toward aos-cx-3 and observe the topology change:</p>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">configure terminal</span>
+<span class="c-prompt">aos-cx-1(config)#</span> <span class="c-cmd">interface 1/1/1</span>
+<span class="c-prompt">aos-cx-1(config-if)#</span> <span class="c-cmd">shutdown</span>
+<span class="c-prompt">aos-cx-1(config-if)#</span> <span class="c-cmd">end</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show lldp neighbors</span>
+<span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show interfaces counters</span>
+<span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show ip route</span></code></pre>
+  <p>Expected: <code>aos-cx-3</code> disappears from LLDP. Port <code>1/1/1</code> shows zero counters.</p>
   <p>Restore the link:</p>
-  <pre><code><span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">no shutdown</span>
-<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">end</span>
-<span class="c-prompt">spine-1#</span> <span class="c-cmd">show lldp neighbors</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-1(config-if)#</span> <span class="c-cmd">no shutdown</span>
+<span class="c-prompt">aos-cx-1(config-if)#</span> <span class="c-cmd">end</span>
+<span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show lldp neighbors</span></code></pre>
 
   <div class="note">
     <span class="callout-label">Key concept</span>
     A port going dark drops LLDP neighbors, affects routing adjacencies, and causes traffic failures. Knowing how to identify and reverse this with <code>no shutdown</code> is a core operational skill.
   </div>
 
-  <h3 id="lab3-8">3.8 Add a static route on the spines</h3>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">configure terminal</span>
-<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">ip route 10.0.3.0/30 10.0.1.2</span>
-<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">end</span>
-<span class="c-prompt">spine-1#</span> <span class="c-cmd">show ip route</span></code></pre>
+  <h3 id="lab3-8">3.8 Add a static route on the upstream switches</h3>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">configure terminal</span>
+<span class="c-prompt">aos-cx-1(config)#</span> <span class="c-cmd">ip route 10.0.3.0/30 10.0.1.2</span>
+<span class="c-prompt">aos-cx-1(config)#</span> <span class="c-cmd">end</span>
+<span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show ip route</span></code></pre>
 
   <div class="challenge">
     <span class="callout-label">Challenge</span>
-    What is the problem with a single static default route on leaf-1? What happens if spine-1 goes down?<br><br>
-    Add a second default route on leaf-1 via <code>10.0.3.1</code> (spine-2). Does <code>show ip route</code> show both? In a real switch, you can set an administrative distance to prefer one over the other.
+    What is the problem with a single static default route on aos-cx-3? What happens if aos-cx-1 goes down?<br><br>
+    Add a second default route on aos-cx-3 via <code>10.0.3.1</code> (aos-cx-2). Does <code>show ip route</code> show both? In a real switch, you can set an administrative distance to prefer one over the other.
   </div>
 
   <div class="lab-complete">Lab 3 complete. You can assign IP addresses to interfaces, configure static routes, and verify Layer 3 reachability.</div>
@@ -781,85 +781,85 @@ S    0.0.0.0/0 via 10.0.1.1 [1/0]</code></pre>
     <h2>Lab 4 — BGP Configuration</h2>
     <div class="lab-meta">
       <span>⏱ ~35 minutes</span>
-      <span class="pill">spine-1</span>
-      <span class="pill">spine-2</span>
-      <span class="pill">leaf-1</span>
-      <span class="pill">leaf-2</span>
+      <span class="pill">aos-cx-1</span>
+      <span class="pill">aos-cx-2</span>
+      <span class="pill">aos-cx-3</span>
+      <span class="pill">aos-cx-4</span>
     </div>
   </div>
   <p><strong>Objective:</strong> Replace static routing with eBGP. Configure BGP peering, advertise networks, and verify session establishment and route exchange.</p>
   <p><strong>Prerequisite:</strong> Lab 3 IP addresses must be configured on all uplinks.</p>
 
-  <p>BGP (Border Gateway Protocol) is the routing protocol of the internet and is widely used inside data centers. In a spine-leaf fabric, eBGP (different AS numbers) is commonly used because it is simple to configure and scales well.</p>
+  <p>BGP (Border Gateway Protocol) is the routing protocol of the internet and is widely used inside data centers. In this fabric, eBGP (different AS numbers) is used because it is simple to configure and scales well.</p>
 
   <h3>AS Number Plan</h3>
   <table>
     <thead><tr><th>Switch</th><th>AS Number</th></tr></thead>
     <tbody>
-      <tr><td>spine-1</td><td>65001</td></tr>
-      <tr><td>spine-2</td><td>65002</td></tr>
-      <tr><td>leaf-1</td><td>65101</td></tr>
-      <tr><td>leaf-2</td><td>65102</td></tr>
+      <tr><td>aos-cx-1</td><td>65001</td></tr>
+      <tr><td>aos-cx-2</td><td>65002</td></tr>
+      <tr><td>aos-cx-3</td><td>65101</td></tr>
+      <tr><td>aos-cx-4</td><td>65102</td></tr>
     </tbody>
   </table>
 
-  <h3 id="lab4-1">4.1 Configure BGP on spine-1</h3>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">configure terminal</span>
-<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">router bgp 65001</span>
-<span class="c-prompt">spine-1(config-router)#</span> <span class="c-cmd">bgp router-id 10.255.0.1</span>
-<span class="c-prompt">spine-1(config-router)#</span> <span class="c-cmd">neighbor 10.0.1.2 remote-as 65101</span>
-<span class="c-prompt">spine-1(config-router)#</span> <span class="c-cmd">neighbor 10.0.2.2 remote-as 65102</span>
-<span class="c-prompt">spine-1(config-router)#</span> <span class="c-cmd">network 10.0.1.0/30</span>
-<span class="c-prompt">spine-1(config-router)#</span> <span class="c-cmd">network 10.0.2.0/30</span>
-<span class="c-prompt">spine-1(config-router)#</span> <span class="c-cmd">end</span></code></pre>
+  <h3 id="lab4-1">4.1 Configure BGP on aos-cx-1</h3>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">configure terminal</span>
+<span class="c-prompt">aos-cx-1(config)#</span> <span class="c-cmd">router bgp 65001</span>
+<span class="c-prompt">aos-cx-1(config-router)#</span> <span class="c-cmd">bgp router-id 10.255.0.1</span>
+<span class="c-prompt">aos-cx-1(config-router)#</span> <span class="c-cmd">neighbor 10.0.1.2 remote-as 65101</span>
+<span class="c-prompt">aos-cx-1(config-router)#</span> <span class="c-cmd">neighbor 10.0.2.2 remote-as 65102</span>
+<span class="c-prompt">aos-cx-1(config-router)#</span> <span class="c-cmd">network 10.0.1.0/30</span>
+<span class="c-prompt">aos-cx-1(config-router)#</span> <span class="c-cmd">network 10.0.2.0/30</span>
+<span class="c-prompt">aos-cx-1(config-router)#</span> <span class="c-cmd">end</span></code></pre>
 
-  <h3 id="lab4-2">4.2 Configure BGP on spine-2</h3>
-  <pre><code><span class="c-prompt">spine-2(config)#</span> <span class="c-cmd">router bgp 65002</span>
-<span class="c-prompt">spine-2(config-router)#</span> <span class="c-cmd">bgp router-id 10.255.0.2</span>
-<span class="c-prompt">spine-2(config-router)#</span> <span class="c-cmd">neighbor 10.0.3.2 remote-as 65101</span>
-<span class="c-prompt">spine-2(config-router)#</span> <span class="c-cmd">neighbor 10.0.4.2 remote-as 65102</span>
-<span class="c-prompt">spine-2(config-router)#</span> <span class="c-cmd">network 10.0.3.0/30</span>
-<span class="c-prompt">spine-2(config-router)#</span> <span class="c-cmd">network 10.0.4.0/30</span>
-<span class="c-prompt">spine-2(config-router)#</span> <span class="c-cmd">end</span></code></pre>
+  <h3 id="lab4-2">4.2 Configure BGP on aos-cx-2</h3>
+  <pre><code><span class="c-prompt">aos-cx-2(config)#</span> <span class="c-cmd">router bgp 65002</span>
+<span class="c-prompt">aos-cx-2(config-router)#</span> <span class="c-cmd">bgp router-id 10.255.0.2</span>
+<span class="c-prompt">aos-cx-2(config-router)#</span> <span class="c-cmd">neighbor 10.0.3.2 remote-as 65101</span>
+<span class="c-prompt">aos-cx-2(config-router)#</span> <span class="c-cmd">neighbor 10.0.4.2 remote-as 65102</span>
+<span class="c-prompt">aos-cx-2(config-router)#</span> <span class="c-cmd">network 10.0.3.0/30</span>
+<span class="c-prompt">aos-cx-2(config-router)#</span> <span class="c-cmd">network 10.0.4.0/30</span>
+<span class="c-prompt">aos-cx-2(config-router)#</span> <span class="c-cmd">end</span></code></pre>
 
-  <h3 id="lab4-3">4.3 Configure BGP on leaf-1</h3>
-  <pre><code><span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">router bgp 65101</span>
-<span class="c-prompt">leaf-1(config-router)#</span> <span class="c-cmd">bgp router-id 10.255.0.3</span>
-<span class="c-prompt">leaf-1(config-router)#</span> <span class="c-cmd">neighbor 10.0.1.1 remote-as 65001</span>
-<span class="c-prompt">leaf-1(config-router)#</span> <span class="c-cmd">neighbor 10.0.3.1 remote-as 65002</span>
-<span class="c-prompt">leaf-1(config-router)#</span> <span class="c-cmd">network 10.0.1.0/30</span>
-<span class="c-prompt">leaf-1(config-router)#</span> <span class="c-cmd">network 10.0.3.0/30</span>
-<span class="c-prompt">leaf-1(config-router)#</span> <span class="c-cmd">end</span></code></pre>
+  <h3 id="lab4-3">4.3 Configure BGP on aos-cx-3</h3>
+  <pre><code><span class="c-prompt">aos-cx-3(config)#</span> <span class="c-cmd">router bgp 65101</span>
+<span class="c-prompt">aos-cx-3(config-router)#</span> <span class="c-cmd">bgp router-id 10.255.0.3</span>
+<span class="c-prompt">aos-cx-3(config-router)#</span> <span class="c-cmd">neighbor 10.0.1.1 remote-as 65001</span>
+<span class="c-prompt">aos-cx-3(config-router)#</span> <span class="c-cmd">neighbor 10.0.3.1 remote-as 65002</span>
+<span class="c-prompt">aos-cx-3(config-router)#</span> <span class="c-cmd">network 10.0.1.0/30</span>
+<span class="c-prompt">aos-cx-3(config-router)#</span> <span class="c-cmd">network 10.0.3.0/30</span>
+<span class="c-prompt">aos-cx-3(config-router)#</span> <span class="c-cmd">end</span></code></pre>
 
-  <h3 id="lab4-4">4.4 Configure BGP on leaf-2</h3>
-  <pre><code><span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">router bgp 65102</span>
-<span class="c-prompt">leaf-2(config-router)#</span> <span class="c-cmd">bgp router-id 10.255.0.4</span>
-<span class="c-prompt">leaf-2(config-router)#</span> <span class="c-cmd">neighbor 10.0.2.1 remote-as 65001</span>
-<span class="c-prompt">leaf-2(config-router)#</span> <span class="c-cmd">neighbor 10.0.4.1 remote-as 65002</span>
-<span class="c-prompt">leaf-2(config-router)#</span> <span class="c-cmd">network 10.0.2.0/30</span>
-<span class="c-prompt">leaf-2(config-router)#</span> <span class="c-cmd">network 10.0.4.0/30</span>
-<span class="c-prompt">leaf-2(config-router)#</span> <span class="c-cmd">end</span></code></pre>
+  <h3 id="lab4-4">4.4 Configure BGP on aos-cx-4</h3>
+  <pre><code><span class="c-prompt">aos-cx-4(config)#</span> <span class="c-cmd">router bgp 65102</span>
+<span class="c-prompt">aos-cx-4(config-router)#</span> <span class="c-cmd">bgp router-id 10.255.0.4</span>
+<span class="c-prompt">aos-cx-4(config-router)#</span> <span class="c-cmd">neighbor 10.0.2.1 remote-as 65001</span>
+<span class="c-prompt">aos-cx-4(config-router)#</span> <span class="c-cmd">neighbor 10.0.4.1 remote-as 65002</span>
+<span class="c-prompt">aos-cx-4(config-router)#</span> <span class="c-cmd">network 10.0.2.0/30</span>
+<span class="c-prompt">aos-cx-4(config-router)#</span> <span class="c-cmd">network 10.0.4.0/30</span>
+<span class="c-prompt">aos-cx-4(config-router)#</span> <span class="c-cmd">end</span></code></pre>
 
   <h3 id="lab4-5">4.5 Verify BGP sessions</h3>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show bgp summary</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show bgp summary</span></code></pre>
   <pre><code>BGP router identifier 10.255.0.1, local AS number 65001
 
 Neighbor         AS         MsgRcvd    MsgSent    Up/Down      State/PfxRcd
 ------------------------------------------------------------------------
 10.0.1.2         65101      151        151        00:04:17     Established (4)
 10.0.2.2         65102      151        151        00:04:17     Established (4)</code></pre>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show bgp neighbors</span>
-<span class="c-prompt">spine-1#</span> <span class="c-cmd">show bgp neighbors 10.0.1.2</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show bgp neighbors</span>
+<span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show bgp neighbors 10.0.1.2</span></code></pre>
 
   <h3 id="lab4-6">4.6 Verify route exchange</h3>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show ip route</span>
-<span class="c-prompt">leaf-1#</span>  <span class="c-cmd">show ip route</span></code></pre>
-  <p>BGP-learned routes appear with a <code>B</code> prefix. With eBGP, leaf-1 has two paths to every destination — one via each spine. This provides redundancy: if one spine fails, the other path continues to carry traffic.</p>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show ip route</span>
+<span class="c-prompt">aos-cx-3#</span>  <span class="c-cmd">show ip route</span></code></pre>
+  <p>BGP-learned routes appear with a <code>B</code> prefix. With eBGP, aos-cx-3 has two paths to every destination — one via each upstream switch. This provides redundancy: if one upstream switch fails, the other path continues to carry traffic.</p>
 
   <h3 id="lab4-7">4.7 Remove static routes (optional)</h3>
-  <pre><code><span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">no ip route 0.0.0.0/0 10.0.1.1</span>
-<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">end</span>
-<span class="c-prompt">leaf-1#</span> <span class="c-cmd">show ip route</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-3(config)#</span> <span class="c-cmd">no ip route 0.0.0.0/0 10.0.1.1</span>
+<span class="c-prompt">aos-cx-3(config)#</span> <span class="c-cmd">end</span>
+<span class="c-prompt">aos-cx-3#</span> <span class="c-cmd">show ip route</span></code></pre>
 
   <h3 id="lab4-9">4.9 Explore with the REST API</h3>
   <pre><code><span class="c-comment"># Login and capture the auth token</span>
@@ -874,11 +874,11 @@ Neighbor         AS         MsgRcvd    MsgSent    Up/Down      State/PfxRcd
 
   <div class="challenge">
     <span class="callout-label">Challenge</span>
-    <strong>Dual-path redundancy:</strong> BGP at each leaf has two paths to every destination. Describe why this is better than a traditional three-tier network with spanning tree.<br><br>
-    <strong>Add a network:</strong> Create a new server subnet on leaf-1 (<code>10.100.1.0/24</code>) via static route and advertise it via BGP. Verify that spine-1 and spine-2 learn about it.
+    <strong>Dual-path redundancy:</strong> BGP at each downstream switch has two paths to every destination. Describe why this is better than a traditional three-tier network with spanning tree.<br><br>
+    <strong>Add a network:</strong> Create a new server subnet on aos-cx-3 (<code>10.100.1.0/24</code>) via static route and advertise it via BGP. Verify that aos-cx-1 and aos-cx-2 learn about it.
   </div>
 
-  <div class="lab-complete">Lab 4 complete. You have configured a full eBGP spine-leaf fabric with dynamic route exchange.</div>
+  <div class="lab-complete">Lab 4 complete. You have configured a full eBGP fabric with dynamic route exchange.</div>
 </section>
 
 <hr>
@@ -889,13 +889,13 @@ Neighbor         AS         MsgRcvd    MsgSent    Up/Down      State/PfxRcd
     <h2>Lab 5 — OSPF Configuration</h2>
     <div class="lab-meta">
       <span>⏱ ~35 minutes</span>
-      <span class="pill">spine-1</span>
-      <span class="pill">spine-2</span>
-      <span class="pill">leaf-1</span>
-      <span class="pill">leaf-2</span>
+      <span class="pill">aos-cx-1</span>
+      <span class="pill">aos-cx-2</span>
+      <span class="pill">aos-cx-3</span>
+      <span class="pill">aos-cx-4</span>
     </div>
   </div>
-  <p><strong>Objective:</strong> Configure OSPF across the spine-leaf fabric, verify neighbor adjacencies, inspect the link-state database, and compare OSPF behavior with BGP.</p>
+  <p><strong>Objective:</strong> Configure OSPF across the fabric, verify neighbor adjacencies, inspect the link-state database, and compare OSPF behavior with BGP.</p>
   <p><strong>Prerequisite:</strong> Lab 3 IP addresses must be configured on all uplinks.</p>
 
   <p>OSPF (Open Shortest Path First) is a link-state routing protocol. Each router floods information about its own links to every other router in the area. Every router then independently runs the Dijkstra SPF algorithm to compute shortest paths.</p>
@@ -903,79 +903,79 @@ Neighbor         AS         MsgRcvd    MsgSent    Up/Down      State/PfxRcd
   <p>Key differences from BGP: OSPF discovers neighbors automatically via Hello packets, converges in seconds after a topology change, and uses a cost metric based on bandwidth.</p>
   <p>This lab uses OSPF area 0 (the backbone area). All OSPF routers must connect to area 0.</p>
 
-  <h3 id="lab5-1">5.1 Configure OSPF on spine-1</h3>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">configure terminal</span>
+  <h3 id="lab5-1">5.1 Configure OSPF on aos-cx-1</h3>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">configure terminal</span>
 
-<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">interface 1/1/1</span>
-<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">ip address 10.0.1.1/30</span>
-<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
-<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">exit</span>
+<span class="c-prompt">aos-cx-1(config)#</span> <span class="c-cmd">interface 1/1/1</span>
+<span class="c-prompt">aos-cx-1(config-if)#</span> <span class="c-cmd">ip address 10.0.1.1/30</span>
+<span class="c-prompt">aos-cx-1(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
+<span class="c-prompt">aos-cx-1(config-if)#</span> <span class="c-cmd">exit</span>
 
-<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">interface 1/1/2</span>
-<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">ip address 10.0.2.1/30</span>
-<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
-<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">exit</span>
+<span class="c-prompt">aos-cx-1(config)#</span> <span class="c-cmd">interface 1/1/2</span>
+<span class="c-prompt">aos-cx-1(config-if)#</span> <span class="c-cmd">ip address 10.0.2.1/30</span>
+<span class="c-prompt">aos-cx-1(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
+<span class="c-prompt">aos-cx-1(config-if)#</span> <span class="c-cmd">exit</span>
 
-<span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">router ospf 1</span>
-<span class="c-prompt">spine-1(config-router-ospf-1)#</span> <span class="c-cmd">router-id 10.255.0.1</span>
-<span class="c-prompt">spine-1(config-router-ospf-1)#</span> <span class="c-cmd">passive-interface mgmt</span>
-<span class="c-prompt">spine-1(config-router-ospf-1)#</span> <span class="c-cmd">end</span></code></pre>
+<span class="c-prompt">aos-cx-1(config)#</span> <span class="c-cmd">router ospf 1</span>
+<span class="c-prompt">aos-cx-1(config-router-ospf-1)#</span> <span class="c-cmd">router-id 10.255.0.1</span>
+<span class="c-prompt">aos-cx-1(config-router-ospf-1)#</span> <span class="c-cmd">passive-interface mgmt</span>
+<span class="c-prompt">aos-cx-1(config-router-ospf-1)#</span> <span class="c-cmd">end</span></code></pre>
 
   <div class="tip">
     <span class="callout-label">Tip</span>
     <code>passive-interface mgmt</code> suppresses OSPF Hello packets on the management interface. Always suppress OSPF on interfaces that face end hosts or management networks to prevent rogue adjacencies.
   </div>
 
-  <h3 id="lab5-2">5.2 Configure OSPF on spine-2</h3>
-  <pre><code><span class="c-prompt">spine-2(config)#</span> <span class="c-cmd">interface 1/1/1</span>
-<span class="c-prompt">spine-2(config-if)#</span> <span class="c-cmd">ip address 10.0.3.1/30</span>
-<span class="c-prompt">spine-2(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
-<span class="c-prompt">spine-2(config-if)#</span> <span class="c-cmd">exit</span>
+  <h3 id="lab5-2">5.2 Configure OSPF on aos-cx-2</h3>
+  <pre><code><span class="c-prompt">aos-cx-2(config)#</span> <span class="c-cmd">interface 1/1/1</span>
+<span class="c-prompt">aos-cx-2(config-if)#</span> <span class="c-cmd">ip address 10.0.3.1/30</span>
+<span class="c-prompt">aos-cx-2(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
+<span class="c-prompt">aos-cx-2(config-if)#</span> <span class="c-cmd">exit</span>
 
-<span class="c-prompt">spine-2(config)#</span> <span class="c-cmd">interface 1/1/2</span>
-<span class="c-prompt">spine-2(config-if)#</span> <span class="c-cmd">ip address 10.0.4.1/30</span>
-<span class="c-prompt">spine-2(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
-<span class="c-prompt">spine-2(config-if)#</span> <span class="c-cmd">exit</span>
+<span class="c-prompt">aos-cx-2(config)#</span> <span class="c-cmd">interface 1/1/2</span>
+<span class="c-prompt">aos-cx-2(config-if)#</span> <span class="c-cmd">ip address 10.0.4.1/30</span>
+<span class="c-prompt">aos-cx-2(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
+<span class="c-prompt">aos-cx-2(config-if)#</span> <span class="c-cmd">exit</span>
 
-<span class="c-prompt">spine-2(config)#</span> <span class="c-cmd">router ospf 1</span>
-<span class="c-prompt">spine-2(config-router-ospf-1)#</span> <span class="c-cmd">router-id 10.255.0.2</span>
-<span class="c-prompt">spine-2(config-router-ospf-1)#</span> <span class="c-cmd">passive-interface mgmt</span>
-<span class="c-prompt">spine-2(config-router-ospf-1)#</span> <span class="c-cmd">end</span></code></pre>
+<span class="c-prompt">aos-cx-2(config)#</span> <span class="c-cmd">router ospf 1</span>
+<span class="c-prompt">aos-cx-2(config-router-ospf-1)#</span> <span class="c-cmd">router-id 10.255.0.2</span>
+<span class="c-prompt">aos-cx-2(config-router-ospf-1)#</span> <span class="c-cmd">passive-interface mgmt</span>
+<span class="c-prompt">aos-cx-2(config-router-ospf-1)#</span> <span class="c-cmd">end</span></code></pre>
 
-  <h3 id="lab5-3">5.3 Configure OSPF on leaf-1</h3>
-  <pre><code><span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">interface 1/1/49</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">ip address 10.0.1.2/30</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">exit</span>
+  <h3 id="lab5-3">5.3 Configure OSPF on aos-cx-3</h3>
+  <pre><code><span class="c-prompt">aos-cx-3(config)#</span> <span class="c-cmd">interface 1/1/49</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">ip address 10.0.1.2/30</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">exit</span>
 
-<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">interface 1/1/50</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">ip address 10.0.3.2/30</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
-<span class="c-prompt">leaf-1(config-if)#</span> <span class="c-cmd">exit</span>
+<span class="c-prompt">aos-cx-3(config)#</span> <span class="c-cmd">interface 1/1/50</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">ip address 10.0.3.2/30</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
+<span class="c-prompt">aos-cx-3(config-if)#</span> <span class="c-cmd">exit</span>
 
-<span class="c-prompt">leaf-1(config)#</span> <span class="c-cmd">router ospf 1</span>
-<span class="c-prompt">leaf-1(config-router-ospf-1)#</span> <span class="c-cmd">router-id 10.255.0.3</span>
-<span class="c-prompt">leaf-1(config-router-ospf-1)#</span> <span class="c-cmd">passive-interface mgmt</span>
-<span class="c-prompt">leaf-1(config-router-ospf-1)#</span> <span class="c-cmd">end</span></code></pre>
+<span class="c-prompt">aos-cx-3(config)#</span> <span class="c-cmd">router ospf 1</span>
+<span class="c-prompt">aos-cx-3(config-router-ospf-1)#</span> <span class="c-cmd">router-id 10.255.0.3</span>
+<span class="c-prompt">aos-cx-3(config-router-ospf-1)#</span> <span class="c-cmd">passive-interface mgmt</span>
+<span class="c-prompt">aos-cx-3(config-router-ospf-1)#</span> <span class="c-cmd">end</span></code></pre>
 
-  <h3 id="lab5-4">5.4 Configure OSPF on leaf-2</h3>
-  <pre><code><span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">interface 1/1/49</span>
-<span class="c-prompt">leaf-2(config-if)#</span> <span class="c-cmd">ip address 10.0.2.2/30</span>
-<span class="c-prompt">leaf-2(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
-<span class="c-prompt">leaf-2(config-if)#</span> <span class="c-cmd">exit</span>
+  <h3 id="lab5-4">5.4 Configure OSPF on aos-cx-4</h3>
+  <pre><code><span class="c-prompt">aos-cx-4(config)#</span> <span class="c-cmd">interface 1/1/49</span>
+<span class="c-prompt">aos-cx-4(config-if)#</span> <span class="c-cmd">ip address 10.0.2.2/30</span>
+<span class="c-prompt">aos-cx-4(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
+<span class="c-prompt">aos-cx-4(config-if)#</span> <span class="c-cmd">exit</span>
 
-<span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">interface 1/1/50</span>
-<span class="c-prompt">leaf-2(config-if)#</span> <span class="c-cmd">ip address 10.0.4.2/30</span>
-<span class="c-prompt">leaf-2(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
-<span class="c-prompt">leaf-2(config-if)#</span> <span class="c-cmd">exit</span>
+<span class="c-prompt">aos-cx-4(config)#</span> <span class="c-cmd">interface 1/1/50</span>
+<span class="c-prompt">aos-cx-4(config-if)#</span> <span class="c-cmd">ip address 10.0.4.2/30</span>
+<span class="c-prompt">aos-cx-4(config-if)#</span> <span class="c-cmd">ip ospf area 0</span>
+<span class="c-prompt">aos-cx-4(config-if)#</span> <span class="c-cmd">exit</span>
 
-<span class="c-prompt">leaf-2(config)#</span> <span class="c-cmd">router ospf 1</span>
-<span class="c-prompt">leaf-2(config-router-ospf-1)#</span> <span class="c-cmd">router-id 10.255.0.4</span>
-<span class="c-prompt">leaf-2(config-router-ospf-1)#</span> <span class="c-cmd">passive-interface mgmt</span>
-<span class="c-prompt">leaf-2(config-router-ospf-1)#</span> <span class="c-cmd">end</span></code></pre>
+<span class="c-prompt">aos-cx-4(config)#</span> <span class="c-cmd">router ospf 1</span>
+<span class="c-prompt">aos-cx-4(config-router-ospf-1)#</span> <span class="c-cmd">router-id 10.255.0.4</span>
+<span class="c-prompt">aos-cx-4(config-router-ospf-1)#</span> <span class="c-cmd">passive-interface mgmt</span>
+<span class="c-prompt">aos-cx-4(config-router-ospf-1)#</span> <span class="c-cmd">end</span></code></pre>
 
   <h3 id="lab5-5">5.5 Verify the OSPF process</h3>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show ip ospf</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show ip ospf</span></code></pre>
   <pre><code> Routing Process OSPF 1 with ID 10.255.0.1
  Process uptime: 00:02:14
  Number of areas: 1
@@ -987,48 +987,48 @@ Neighbor         AS         MsgRcvd    MsgSent    Up/Down      State/PfxRcd
    SPF algorithm executed once</code></pre>
 
   <h3 id="lab5-6">5.6 Verify OSPF neighbors</h3>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show ip ospf neighbors</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show ip ospf neighbors</span></code></pre>
   <pre><code>Neighbor ID      Pri   State          Dead Time    Address          Interface
 ------------------------------------------------------------------------------
 10.255.0.3       1     Full/DR        00:00:38     10.0.1.2         1/1/1
 10.255.0.4       1     Full/DR        00:00:35     10.0.2.2         1/1/2</code></pre>
   <p>A state of <code>Full</code> means the neighbor relationship is complete and LSAs have been exchanged. This is the desired state.</p>
-  <pre><code><span class="c-prompt">leaf-1#</span> <span class="c-cmd">show ip ospf neighbors</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-3#</span> <span class="c-cmd">show ip ospf neighbors</span></code></pre>
 
   <h3 id="lab5-7">5.7 Inspect OSPF interface detail</h3>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show ip ospf interface</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show ip ospf interface</span></code></pre>
   <p>Shows per-interface OSPF parameters: area assignment, cost, Hello/Dead timers, and DR/BDR state.</p>
 
   <h3 id="lab5-8">5.8 Examine the link-state database</h3>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show ip ospf database</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show ip ospf database</span></code></pre>
   <p>The LSDB contains Router LSAs — one per OSPF router in the area. Each router floods its own LSA describing its links and their costs. Every router in the area has an identical copy.</p>
 
   <h3 id="lab5-9">5.9 Check the routing table</h3>
-  <pre><code><span class="c-prompt">spine-1#</span> <span class="c-cmd">show ip route</span>
-<span class="c-prompt">leaf-1#</span>  <span class="c-cmd">show ip route</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show ip route</span>
+<span class="c-prompt">aos-cx-3#</span>  <span class="c-cmd">show ip route</span></code></pre>
   <p>OSPF-learned routes appear with the <code>O</code> prefix and administrative distance 110.</p>
 
   <h3 id="lab5-10">5.10 Tune the OSPF cost</h3>
   <p>OSPF uses cost to select the best path. Lower cost wins. Default is 100.</p>
-  <pre><code><span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">interface 1/1/1</span>
-<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">ip ospf cost 10</span>
-<span class="c-prompt">spine-1(config-if)#</span> <span class="c-cmd">end</span>
-<span class="c-prompt">spine-1#</span> <span class="c-cmd">show ip ospf interface</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-1(config)#</span> <span class="c-cmd">interface 1/1/1</span>
+<span class="c-prompt">aos-cx-1(config-if)#</span> <span class="c-cmd">ip ospf cost 10</span>
+<span class="c-prompt">aos-cx-1(config-if)#</span> <span class="c-cmd">end</span>
+<span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show ip ospf interface</span></code></pre>
 
   <h3 id="lab5-11">5.11 Redistribute static routes into OSPF</h3>
-  <pre><code><span class="c-prompt">spine-1(config)#</span> <span class="c-cmd">router ospf 1</span>
-<span class="c-prompt">spine-1(config-router-ospf-1)#</span> <span class="c-cmd">redistribute static</span>
-<span class="c-prompt">spine-1(config-router-ospf-1)#</span> <span class="c-cmd">end</span>
-<span class="c-prompt">spine-1#</span> <span class="c-cmd">show running-config</span></code></pre>
+  <pre><code><span class="c-prompt">aos-cx-1(config)#</span> <span class="c-cmd">router ospf 1</span>
+<span class="c-prompt">aos-cx-1(config-router-ospf-1)#</span> <span class="c-cmd">redistribute static</span>
+<span class="c-prompt">aos-cx-1(config-router-ospf-1)#</span> <span class="c-cmd">end</span>
+<span class="c-prompt">aos-cx-1#</span> <span class="c-cmd">show running-config</span></code></pre>
 
   <div class="challenge">
     <span class="callout-label">Challenge</span>
     <strong>OSPF vs BGP:</strong> Both labs use the same fabric and IP plan. What are the practical differences? Consider convergence speed, configuration complexity, scalability to hundreds of switches, and policy control.<br><br>
-    <strong>OSPF cost and path selection:</strong> Set <code>ip ospf cost 1</code> on spine-1's 1/1/1 and <code>ip ospf cost 1000</code> on 1/1/2. How does this affect which path leaf-1 prefers to reach leaf-2?<br><br>
+    <strong>OSPF cost and path selection:</strong> Set <code>ip ospf cost 1</code> on aos-cx-1's 1/1/1 and <code>ip ospf cost 1000</code> on 1/1/2. How does this affect which path aos-cx-3 prefers to reach aos-cx-4?<br><br>
     <strong>Multi-area OSPF:</strong> This lab uses only area 0. Research why large networks use multiple areas. What is the role of an ABR (Area Border Router)?
   </div>
 
-  <div class="lab-complete">Lab 5 complete. You have configured OSPF across the spine-leaf fabric, verified neighbor adjacencies, and inspected the link-state database.</div>
+  <div class="lab-complete">Lab 5 complete. You have configured OSPF across the fabric, verified neighbor adjacencies, and inspected the link-state database.</div>
 </section>
 
 <hr>

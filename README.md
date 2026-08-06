@@ -65,16 +65,16 @@ make ports   # Print the switch access table
 15:27:40  INFO      AOS-CX Lab Topology Controller starting
 15:27:40  INFO      Topology: 4 switches, 4 links
 15:27:40  INFO      Waiting up to 60s for 4 switches...
-15:27:41  INFO        [ready] spine-1
-15:27:41  INFO        [ready] spine-2
-15:27:41  INFO        [ready] leaf-1
-15:27:41  INFO        [ready] leaf-2
+15:27:41  INFO        [ready] aos-cx-1
+15:27:41  INFO        [ready] aos-cx-2
+15:27:41  INFO        [ready] aos-cx-3
+15:27:41  INFO        [ready] aos-cx-4
 15:27:41  INFO      All switches ready.
 15:27:42  INFO      Wiring 4 links...
-15:27:42  INFO        Wired  spine-1:1/1/1  <-->  leaf-1:1/1/49
-15:27:42  INFO        Wired  spine-1:1/1/2  <-->  leaf-2:1/1/49
-15:27:42  INFO        Wired  spine-2:1/1/1  <-->  leaf-1:1/1/50
-15:27:42  INFO        Wired  spine-2:1/1/2  <-->  leaf-2:1/1/50
+15:27:42  INFO        Wired  aos-cx-1:1/1/1  <-->  aos-cx-3:1/1/49
+15:27:42  INFO        Wired  aos-cx-1:1/1/2  <-->  aos-cx-4:1/1/49
+15:27:42  INFO        Wired  aos-cx-2:1/1/1  <-->  aos-cx-3:1/1/50
+15:27:42  INFO        Wired  aos-cx-2:1/1/2  <-->  aos-cx-4:1/1/50
 15:27:42  INFO      Topology wired. Lab is up.
 ```
 
@@ -86,10 +86,10 @@ Each switch is exposed on localhost — no port-forwarding required.
 
 | Switch  | REST API               | SSH CLI                            | User  | Pass  |
 |---------|------------------------|------------------------------------|-------|-------|
-| spine-1 | http://localhost:18881 | `ssh admin@localhost -p 22881`     | admin | admin |
-| spine-2 | http://localhost:18882 | `ssh admin@localhost -p 22882`     | admin | admin |
-| leaf-1  | http://localhost:18883 | `ssh admin@localhost -p 22883`     | admin | admin |
-| leaf-2  | http://localhost:18884 | `ssh admin@localhost -p 22884`     | admin | admin |
+| aos-cx-1 | http://localhost:18881 | `ssh admin@localhost -p 22881`     | admin | admin |
+| aos-cx-2 | http://localhost:18882 | `ssh admin@localhost -p 22882`     | admin | admin |
+| aos-cx-3  | http://localhost:18883 | `ssh admin@localhost -p 22883`     | admin | admin |
+| aos-cx-4  | http://localhost:18884 | `ssh admin@localhost -p 22884`     | admin | admin |
 
 ```bash
 make ports   # Print this table anytime
@@ -242,14 +242,14 @@ Add each switch to [Argus Network Manager](https://github.com/xod442/scoob) usin
 
 | Name    | IP Address                     | Type   | User  | Pass  |
 |---------|--------------------------------|--------|-------|-------|
-| spine-1 | host.docker.internal:18881     | aos_cx | admin | admin |
-| spine-2 | host.docker.internal:18882     | aos_cx | admin | admin |
-| leaf-1  | host.docker.internal:18883     | aos_cx | admin | admin |
-| leaf-2  | host.docker.internal:18884     | aos_cx | admin | admin |
+| aos-cx-1 | host.docker.internal:18881     | aos_cx | admin | admin |
+| aos-cx-2 | host.docker.internal:18882     | aos_cx | admin | admin |
+| aos-cx-3  | host.docker.internal:18883     | aos_cx | admin | admin |
+| aos-cx-4  | host.docker.internal:18884     | aos_cx | admin | admin |
 
 Argus will poll each switch and discover:
 - **System info** — hostname, platform, firmware version
-- **Port status** — all 52 interfaces with link state (2 up per spine, 2 up per leaf)
+- **Port status** — all 52 interfaces with link state (2 up per switch)
 - **VLANs** — VLANs 1, 10, 20, 100 pre-loaded
 - **Neighbors** — each wired port knows its neighbor switch and port
 
@@ -257,29 +257,29 @@ Argus will poll each switch and discover:
 
 ## Topology
 
-The default topology is a 2-spine / 2-leaf fabric:
+The default topology is a fabric of four AOS-CX switches — aos-cx-1 and aos-cx-2 uplinked to aos-cx-3 and aos-cx-4:
 
 ```
-        spine-1          spine-2
+        aos-cx-1          aos-cx-2
         1/1/1  1/1/2    1/1/1  1/1/2
           |      |        |      |
        1/1/49  1/1/49  1/1/50  1/1/50
-        leaf-1              leaf-2
+        aos-cx-3              aos-cx-4
 ```
 
 Edit `topology.yaml` to define your own:
 
 ```yaml
 switches:
-  - name: spine-1
-  - name: spine-2
-  - name: leaf-1
-  - name: leaf-2
+  - name: aos-cx-1
+  - name: aos-cx-2
+  - name: aos-cx-3
+  - name: aos-cx-4
 
 links:
   - endpoints:
-      - {switch: spine-1, port: "1/1/1"}
-      - {switch: leaf-1,  port: "1/1/49"}
+      - {switch: aos-cx-1, port: "1/1/1"}
+      - {switch: aos-cx-3,  port: "1/1/49"}
 ```
 
 Each switch has ports `1/1/1` through `1/1/52` plus `mgmt`. All ports start `link_state: "down"`. The controller sets wired ports to `"up"` and populates `neighbor` on both ends.
@@ -312,7 +312,7 @@ aos-cx-lab/
 │   └── lab-guide.md            # Student lab guide
 ├── keys/
 │   └── ssh_host_rsa_key        # Persistent SSH host key (gitignored, generate once)
-├── docker-compose.yaml         # All services: spine-1, spine-2, leaf-1, leaf-2, controller
+├── docker-compose.yaml         # All services: aos-cx-1, aos-cx-2, aos-cx-3, aos-cx-4, controller
 ├── topology.yaml               # Source of truth for lab topology
 ├── Makefile
 └── README.md
